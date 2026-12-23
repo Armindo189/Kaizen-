@@ -1,0 +1,6 @@
+{
+  "name": "Deriv Pro Bot",
+  "description": "Deriv Pro Bot trading application",
+  "requestFramePermissions": ["microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

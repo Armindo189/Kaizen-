@@ -1,0 +1,838 @@
+CORREÇÃO E EVOLUÇÃO DO SISTEMA DE DÍGITOS — HÍBRIDA, KAIZÉN, MULTI REAL E MARTINGALE UNIVERSAL
+
+Quero realizar uma atualização técnica no sistema atual, dividida em quatro áreas:
+
+1. Tela de operações HÍBRIDA.
+2. Tela de operações KAIZÉN.
+3. Tela de operações MULTI REAL.
+4. Sistema universal de MARTINGALE em todas as telas de operação.
+
+INSTRUÇÃO ABSOLUTA: NÃO ALTERAR NADA QUE NÃO ESTEJA EXPRESSAMENTE SOLICITADO NESTE DOCUMENTO.
+
+O sistema já possui funcionalidades implementadas e operacionais. Não quero reconstrução, simplificação, remoção de funcionalidades ou alterações desnecessárias.
+
+Antes de modificar qualquer código:
+
+- Analisar a arquitetura existente.
+- Identificar os componentes e funções responsáveis pelos problemas.
+- Fazer backup do projeto.
+- Identificar as dependências entre estratégias, execução, Martingale e interface.
+- Implementar apenas as correções necessárias.
+
+Não alterar a Deriv API/PAT, contratos, condições de entrada das estratégias, Scanner, Acumuladores, gráficos não relacionados, autenticação ou qualquer outra funcionalidade fora do âmbito solicitado.
+
+---
+
+PARTE 1 — TELA DE OPERAÇÕES HÍBRIDA
+
+1.1. Corrigir o cooldown editável
+
+O cooldown de 5 segundos já foi implementado, mas existe um problema: o campo não está a permitir editar corretamente o valor.
+
+Corrigir o campo para permitir que o utilizador defina o cooldown pretendido.
+
+Regras:
+
+- Valor inicial: 5 segundos.
+- Valor mínimo: 1 segundo.
+- Permitir qualquer valor válido igual ou superior a 1 segundo, respeitando limites técnicos razoáveis.
+- Guardar a configuração.
+- Aplicar imediatamente o valor selecionado às estratégias da Híbrida.
+
+1.2. Corrigir a opção de ativar/desativar cooldown
+
+Já existe uma opção para o utilizador escolher se pretende utilizar cooldown.
+
+Atualmente, quando o utilizador desativa essa opção, algumas estratégias continuam a utilizar internamente um cooldown de 1 segundo.
+
+Isto está incorreto.
+
+Comportamento obrigatório:
+
+Cooldown ATIVADO:
+
+- Utilizar exatamente o tempo definido pelo utilizador.
+- Exemplo: 5 segundos, 10 segundos ou outro valor escolhido.
+
+Cooldown DESATIVADO:
+
+- Não aplicar cooldown interno.
+- Não substituir por 1 segundo.
+- Não utilizar valores padrão escondidos.
+- Não aplicar bloqueios temporais provenientes de configurações antigas.
+
+Quando estiver desativado, uma nova entrada só deve ser permitida se todas as restantes condições da estratégia e do motor forem satisfeitas.
+
+Investigar todas as camadas onde o cooldown possa estar a ser aplicado:
+
+- Interface.
+- Configuração da estratégia.
+- Motor de execução.
+- Híbrida.
+- Gestão de filas.
+- Timers.
+- Controladores de entrada.
+
+Eliminar conflitos entre configurações, sem remover outras proteções necessárias à execução.
+
+1.3. Corrigir os atrasos nas entradas e nos resultados
+
+Em quase todas as telas, está a acontecer um comportamento estranho:
+
+- A estratégia identifica uma oportunidade.
+- Parece existir um atraso antes da entrada.
+- Depois da compra, o resultado também demora aproximadamente 1 segundo a aparecer.
+
+Quero que investigues a origem real desse atraso.
+
+Verificar:
+
+- Cooldowns ocultos.
+- Timers desnecessários.
+- Filas de operações.
+- Promises e callbacks.
+- Bloqueios de estado.
+- Esperas desnecessárias no processamento dos sinais.
+- Atualização tardia da interface.
+- Comunicação entre estratégia e motor central.
+
+O objetivo é eliminar atrasos artificiais e garantir que o sinal válido chega ao motor sem espera desnecessária.
+
+IMPORTANTE:
+
+Não eliminar o tempo de processamento real da Deriv nem apresentar resultados antes da confirmação oficial do contrato.
+
+A interface deve atualizar imediatamente quando receber cada evento:
+
+- Sinal identificado.
+- Compra solicitada.
+- Compra confirmada.
+- Contrato em execução.
+- Resultado recebido.
+- Resultado processado.
+
+Não confundir o tempo de atualização visual com o tempo efetivo de liquidação do contrato.
+
+1.4. Corrigir os cards dos 10 gráficos da Híbrida
+
+A tela Híbrida já possui os 10 gráficos, mas os cards não estão a apresentar os gráficos visualmente de forma adequada.
+
+Quero que os 10 cards apresentem corretamente:
+
+- Gráfico de ticks visível.
+- Preço ou evolução do mercado.
+- Identificação da volatilidade.
+- Nome da estratégia associada.
+- Estado da análise.
+- Indicadores de operação.
+- Resultado das operações.
+- Identificação de WIN e LOSS, quando aplicável.
+
+Os gráficos devem ocupar uma área visual suficiente dentro de cada card.
+
+Não quero cards que apresentem apenas informações textuais enquanto o gráfico fica escondido, cortado ou sem espaço.
+
+Corrigir:
+
+- Altura e largura.
+- Overflow.
+- Responsividade.
+- Redimensionamento.
+- Atualização em tempo real.
+- Organização dos elementos internos.
+
+Os 10 gráficos devem continuar a existir e funcionar, sem remover nenhum.
+
+---
+
+PARTE 2 — TELA DE OPERAÇÕES KAIZÉN
+
+Existe um problema muito grave que precisa de ser corrigido.
+
+2.1. O Kaizén deve executar exclusivamente os sinais do robô selecionado
+
+Atualmente, o Kaizén permite escolher um robô, mas está a realizar entradas simultâneas sem respeitar corretamente a lógica de entrada da estratégia escolhida.
+
+Isto não pode acontecer.
+
+O Kaizén deve utilizar a estratégia selecionada como fonte dos sinais de entrada.
+
+Fluxo obrigatório:
+
+1. O Kaizén seleciona um robô.
+2. O motor carrega e valida a estratégia.
+3. A estratégia inicia e executa a sua análise.
+4. Recebe os ticks correspondentes.
+5. Executa as condições definidas no seu código.
+6. Quando a estratégia emitir um sinal válido, o motor recebe esse sinal.
+7. O motor valida a operação.
+8. Só então pode enviar a compra.
+
+O Kaizén não pode criar sinais de entrada independentes apenas porque a sua inteligência estatística identificou uma oportunidade.
+
+A inteligência estatística pode:
+
+- Selecionar robôs.
+- Comparar estratégias.
+- Avaliar mercados.
+- Escolher volatilidades.
+- Recomendar configurações.
+- Decidir qual estratégia utilizar.
+
+Mas, depois de selecionar um robô, a execução deve respeitar as condições de entrada desse robô.
+
+Não permitir que o Kaizén contorne o código da estratégia selecionada.
+
+2.2. Corrigir entradas simultâneas indevidas
+
+Investigar por que razão o Kaizén está a executar entradas simultâneas sem respeitar os sinais da estratégia.
+
+Verificar:
+
+- Instâncias duplicadas de estratégias.
+- Listeners duplicados.
+- Timers independentes.
+- Callbacks repetidos.
+- Eventos de ticks processados mais de uma vez.
+- Chamadas duplicadas a buy().
+- Filas de execução.
+- Estado de operações abertas.
+- Rotação de estratégias.
+- Trocas de mercado.
+- Concorrência entre módulos.
+
+Uma mesma oportunidade não pode provocar várias compras duplicadas.
+
+Respeitar os limites de operações simultâneas efetivamente configurados pelo utilizador.
+
+Se estiver configurada uma operação simultânea, só pode existir uma operação ativa por vez.
+
+Se estiver configurado um limite superior, respeitar exatamente esse limite.
+
+2.3. Comportamento do filtro de perigo
+
+Atualmente, o Kaizén pode interromper as operações automaticamente quando identifica uma situação de perigo.
+
+Quero alterar o comportamento desse filtro de análise.
+
+A inteligência do Kaizén deve continuar a avaliar os riscos, mas situações classificadas como avisos de risco não devem provocar uma paragem automática do robô.
+
+Novo comportamento:
+
+- Identificar o perigo.
+- Apresentar um aviso visível.
+- Explicar o motivo.
+- Informar o risco identificado.
+- Continuar a execução normal enquanto as condições técnicas e os limites obrigatórios permitirem.
+
+O utilizador deve ter controlo sobre a paragem voluntária através do botão STOP.
+
+Não quero que um simples alerta estatístico ou uma recomendação da IA interrompa inesperadamente uma sessão ativa.
+
+IMPORTANTE: manter as proteções técnicas indispensáveis, como falha de conexão, estado de conta não confirmado, ordem duplicada, contrato desconhecido, erro de execução e limites financeiros rígidos expressamente configurados. Não ignorar respostas da Deriv nem continuar a enviar ordens quando o estado da execução for desconhecido.
+
+A diferença é que o alerta de risco estatístico deve informar, não comandar automaticamente uma paragem.
+
+---
+
+PARTE 3 — TELA DE OPERAÇÕES MULTI REAL
+
+A tela MULTI REAL apresenta um problema semelhante ao KAIZÉN.
+
+Atualmente, está a realizar entradas sem respeitar corretamente a lógica das estratégias selecionadas e, em determinadas situações, gera entradas simultâneas indevidas.
+
+Quero corrigir a arquitetura de execução.
+
+3.1. Respeitar as estratégias selecionadas
+
+Cada mercado/volatilidade deve utilizar a estratégia que lhe foi efetivamente atribuída.
+
+A estratégia deve controlar:
+
+- Condições de entrada.
+- Sinais.
+- Análise dos ticks.
+- Contratos permitidos.
+- Parâmetros.
+- Condições de operação.
+
+O MULTI REAL não pode gerar entradas por conta própria, ignorando a lógica dos robôs.
+
+A sua responsabilidade é coordenar as estratégias selecionadas e encaminhar os sinais válidos para o motor central.
+
+3.2. Corrigir entradas simultâneas indevidas
+
+Investigar:
+
+- Estratégias duplicadas.
+- Instâncias repetidas.
+- Eventos duplicados.
+- Chamadas repetidas de buy().
+- Concorrência entre mercados.
+- Filas.
+- Estados de execução.
+- Atualizações de ticks.
+- Rotação de estratégias.
+
+Garantir que cada sinal é processado uma única vez.
+
+Cada estratégia deve possuir identificação e estado próprios.
+
+Uma estratégia não pode utilizar os sinais de outra estratégia.
+
+Uma volatilidade não pode receber sinais de uma estratégia atribuída a outra volatilidade.
+
+Respeitar o limite de operações simultâneas configurado.
+
+3.3. Preservar a arquitetura MULTI REAL
+
+Não remover a capacidade de operar vários mercados.
+
+Não transformar o MULTI REAL numa execução de mercado único.
+
+O objetivo é manter a sua capacidade multi-mercado, mas garantir que cada entrada seja autorizada pela estratégia correspondente e validada pelo motor central.
+
+---
+
+PARTE 4 — MARTINGALE UNIVERSAL EM TODAS AS TELAS
+
+Esta é uma das alterações mais importantes.
+
+Atualmente, algumas telas não estão a respeitar corretamente o Martingale escolhido pelo utilizador.
+
+Quero centralizar e corrigir a gestão de Martingale para que todas as telas utilizem o sistema de forma consistente.
+
+A partir desta atualização, o sistema de geração de Martingale por IA, já existente na tela KAIZÉN, deve estar disponível em todas as telas de operação.
+
+4.1. Disponibilizar o sistema de Martingale em todas as telas
+
+Disponibilizar em:
+
+- Dashboard.
+- Híbrida.
+- KAIZÉN.
+- MULTI REAL.
+- Outras telas de operação compatíveis.
+
+Todas devem poder aceder:
+
+- Ao gerador de Martingale por IA.
+- À lista de Martingales já gerados e guardados.
+- Às configurações disponíveis.
+- Às opções de edição.
+- Às opções de seleção.
+- À biblioteca de Martingales.
+
+Não quero bibliotecas independentes com configurações divergentes.
+
+Criar ou adaptar uma biblioteca central partilhada.
+
+Os Martingales criados devem ficar disponíveis em todas as telas compatíveis.
+
+A eliminação, edição ou atualização deve refletir-se na biblioteca central, respeitando a persistência e os identificadores de cada configuração.
+
+4.2. Escolha do tipo de Martingale
+
+Nas configurações de cada estratégia e tela de operação, permitir escolher:
+
+OPÇÃO A — MARTINGALE DA ESTRATÉGIA
+
+Utilizar o Martingale definido originalmente pela estratégia.
+
+OPÇÃO B — MARTINGALE GERADO PELA IA
+
+Utilizar uma configuração criada através do gerador de Martingale por IA.
+
+OPÇÃO C — MARTINGALE DA BIBLIOTECA
+
+Escolher qualquer Martingale previamente criado e guardado na biblioteca central.
+
+O utilizador deve conseguir consultar o nome, a descrição, os parâmetros e o comportamento de cada configuração antes de a selecionar.
+
+A opção escolhida deve ser respeitada efetivamente pelo motor, não apenas apresentada na interface.
+
+Definir uma precedência clara entre configuração da estratégia e configuração do utilizador, respeitando a escolha explícita deste último.
+
+Se o Martingale estiver desativado, não aplicar recuperação automática.
+
+4.3. Martingale sem limitação a multiplicadores tradicionais
+
+Atualmente existe uma limitação conceptual: o sistema parece estar preparado principalmente para multiplicadores conhecidos, como:
+
+- 2.2.
+- 2.3.
+- 2.5.
+- 3.0.
+
+Não quero essa limitação.
+
+Quero um sistema UNIVERSAL de Martingale que permita criar qualquer lógica matemática ou método de recuperação que o utilizador pretenda.
+
+Exemplos de métodos que devem poder ser representados:
+
+- Multiplicador fixo.
+- Multiplicador variável.
+- Martingale matemático.
+- Recuperação acumulada.
+- Recuperação parcelada.
+- Recuperação em duas ou mais etapas.
+- Fórmulas personalizadas.
+- Progressão por níveis.
+- Progressão baseada em lucro líquido.
+- Cálculo baseado no payout real.
+- Métodos baseados em histórico.
+- Métodos com memória de operações anteriores.
+- Métodos com variáveis e condições.
+- Combinações de vários métodos.
+
+A estrutura não pode depender de uma lista fixa de multiplicadores.
+
+O motor deve conseguir interpretar uma configuração estruturada de Martingale, com fórmulas, condições, variáveis, memória e regras personalizadas.
+
+Não limitar a inteligência da IA a escolher um multiplicador de uma lista.
+
+4.4. Criador universal de Martingale por IA
+
+Expandir o gerador de IA existente para que o utilizador possa explicar livremente o método de recuperação que pretende.
+
+Exemplo:
+
+"Quero um Martingale que divida a recuperação em duas partes, mantenha a stake depois da primeira vitória e só volte à stake inicial quando a dívida estiver totalmente recuperada."
+
+Outro exemplo:
+
+"Quero um Martingale que calcule a próxima stake com base nas perdas acumuladas, no lucro líquido necessário e no payout real do contrato."
+
+Outro exemplo:
+
+"Quero um sistema que armazene o histórico das últimas operações e utilize esse histórico para calcular a progressão da stake."
+
+A IA deve ser capaz de:
+
+1. Interpretar a descrição.
+2. Identificar as variáveis necessárias.
+3. Criar a lógica matemática.
+4. Gerar uma configuração estruturada executável.
+5. Explicar o funcionamento.
+6. Apresentar exemplos numéricos.
+7. Identificar os riscos.
+8. Permitir editar a configuração.
+9. Permitir simular e testar.
+10. Guardar na biblioteca central depois da aceitação do utilizador.
+
+Se o utilizador pedir uma fórmula ou método complexo, não deve simplesmente substituir por um multiplicador tradicional.
+
+Deve implementar o método solicitado, desde que seja tecnicamente executável e compatível com o motor.
+
+4.5. Suporte a memória e armazenamento de dados
+
+O motor deve permitir que um Martingale mantenha variáveis e estado entre operações.
+
+Exemplos:
+
+- Perda acumulada.
+- Lucro acumulado.
+- Stake atual.
+- Nível de recuperação.
+- Número de vitórias.
+- Número de perdas.
+- Etapas concluídas.
+- Histórico de operações.
+- Contadores.
+- Variáveis personalizadas.
+- Fórmulas calculadas.
+- Condições de transição.
+
+Esses dados devem pertencer à instância correta do Martingale e não podem misturar informações entre estratégias, mercados, contas ou sessões.
+
+A persistência deve respeitar o ciclo de vida da recuperação e não reiniciar os dados indevidamente.
+
+4.6. Arquitetura do motor universal
+
+Criar ou adaptar um módulo central de gestão de Martingale.
+
+A responsabilidade deste módulo deve ser:
+
+1. Receber o resultado confirmado pelo motor de execução.
+2. Identificar o Martingale selecionado.
+3. Atualizar a memória do método.
+4. Calcular a próxima stake.
+5. Validar os limites.
+6. Disponibilizar a stake para a próxima operação.
+7. Preservar o estado até concluir a recuperação.
+
+As estratégias não devem implementar cada uma o seu próprio motor de Martingale.
+
+O motor central deve aplicar a configuração selecionada de forma consistente.
+
+Respeitar a compatibilidade com as estruturas existentes:
+
+- strategy.config.parameters
+- strategy.config.management
+- strategy.state
+- onStart(ctx)
+- onTick(tick, ctx)
+- onTrade(result, ctx)
+
+Preservar a compatibilidade com:
+
+management: { martingale: { mode: "strategy" } }
+
+Adaptar a estrutura existente se necessário, sem quebrar as estratégias atuais.
+
+Não alterar a função buy(), os sinais de entrada ou as condições de operação para implementar o Martingale.
+
+4.7. Regra financeira obrigatória
+
+A próxima stake deve ser calculada com base nos dados reais disponíveis:
+
+- Stake efetivamente utilizada.
+- Resultado financeiro confirmado.
+- Lucro líquido.
+- Payout efetivo.
+- Perda acumulada.
+- Exposição.
+- Limites configurados.
+
+Não confundir payout total com lucro líquido.
+
+Não assumir que duplicar a stake garante recuperação.
+
+Não inventar valores quando os dados reais não estiverem disponíveis.
+
+Se uma fórmula personalizada produzir uma stake inválida, superior aos limites ou financeiramente incompatível com o contrato, rejeitar a operação e apresentar o motivo.
+
+4.8. Segurança do Martingale universal
+
+O sistema deve possuir:
+
+- Stake máxima.
+- Limite de exposição.
+- Limite de níveis.
+- Orçamento máximo de recuperação.
+- Stop Loss global.
+- Validação de payout.
+- Validação de saldo.
+- Proteção contra overflow.
+- Proteção contra processamento duplicado.
+- Recuperação de estado após reconexão.
+
+Nenhum Martingale pode aumentar a stake indefinidamente.
+
+A IA não pode ignorar limites aprovados pelo utilizador.
+
+---
+
+PARTE 5 — MARTINGALE PARCELADO EM DUAS ETAPAS
+
+Adicionar à biblioteca central o seguinte método como uma opção disponível:
+
+NOME: MARTINGALE PARCELADO EM 2 ETAPAS.
+
+Quero implementar exatamente a seguinte lógica:
+
+5.1. Problema que resolve
+
+Atualmente, quando uma estratégia perde, aumenta a stake através do multiplicador. Porém, quando ganha durante a recuperação, o motor reinicia imediatamente a stake base.
+
+Isso está errado para este método.
+
+Exemplo incorreto:
+
+- Stake inicial: 35.
+- LOSS: próxima stake 70.
+- WIN: próxima stake volta para 35.
+
+Comportamento pretendido:
+
+- Stake inicial: 35.
+- LOSS: inicia recuperação.
+- Primeira recuperação: 70.
+- WIN: próxima stake continua em 70.
+- Segunda recuperação: 70.
+- WIN: somente depois de completar as duas parcelas e confirmar a recuperação financeira, pode reiniciar a stake base.
+
+5.2. Máquina de estados
+
+Implementar estado persistente:
+
+- recoveryActive
+- recoveryDebt
+- recoveryWins
+- recoveryStep
+- currentStake
+
+A. Quando ocorrer LOSS fora da recuperação
+
+- Ativar recuperação.
+- Registar a perda na dívida acumulada.
+- Definir duas parcelas de recuperação.
+- Calcular a stake necessária considerando o payout real.
+- Iniciar a primeira parcela.
+
+B. Quando ocorrer WIN durante a recuperação
+
+- Registar a vitória.
+- Atualizar a dívida utilizando o lucro líquido real.
+- Incrementar recoveryWins.
+- Não reiniciar automaticamente a stake.
+- Manter a recuperação ativa até completar as duas parcelas e confirmar que a dívida foi recuperada.
+
+C. Quando ocorrer LOSS durante a recuperação
+
+- Adicionar a perda à dívida acumulada.
+- Não apagar as parcelas já concluídas.
+- Não reiniciar recoveryWins.
+- Recalcular a stake necessária para recuperar a dívida restante dentro das parcelas disponíveis.
+- Se as duas parcelas já tiverem sido concluídas e ainda existir dívida, iniciar um novo ciclo de duas parcelas.
+
+D. Quando ocorrerem duas vitórias de recuperação
+
+- Verificar se a dívida foi efetivamente recuperada.
+- Se sim, desativar recuperação e restaurar a stake base.
+- Se não, manter recuperação ativa e iniciar um novo ciclo de duas parcelas.
+
+5.3. Cálculo financeiro
+
+Utilizar os dados reais do motor:
+
+- Stake efetivamente utilizada.
+- Lucro líquido da operação.
+- Resultado financeiro.
+- Payout efetivo, quando disponível.
+
+A recuperação deve considerar todas as perdas acumuladas e todos os lucros líquidos já obtidos.
+
+Não confundir payout total com lucro líquido.
+
+Não assumir que multiplicar a stake por 2 garante recuperação.
+
+5.4. Compatibilidade e proteções
+
+Manter compatibilidade com as estratégias atuais.
+
+Garantir:
+
+- Não processar o mesmo resultado duas vezes.
+- Não atualizar a stake antes da confirmação do resultado.
+- Não permitir compras duplicadas.
+- Respeitar os limites configurados.
+- Evitar overflow.
+- Não reiniciar a recuperação apenas porque ocorreu uma vitória.
+- Preservar o estado após reconexões.
+
+Guardar este método na biblioteca central e permitir selecioná-lo em todas as telas compatíveis.
+
+---
+
+PARTE 6 — TESTES AUTOMATIZADOS OBRIGATÓRIOS
+
+Não quero apenas alterações de interface ou código aparentemente funcional.
+
+Quero testes reais da lógica e da integração entre os módulos.
+
+6.1. Testes da Híbrida
+
+TESTE 1:
+
+- Cooldown ativado.
+- Valor configurado em 5 segundos.
+- Confirmar que o motor respeita exatamente o valor.
+
+TESTE 2:
+
+- Alterar cooldown para 10 segundos.
+- Confirmar que o valor é aplicado.
+
+TESTE 3:
+
+- Desativar cooldown.
+- Confirmar que não existe cooldown interno de 1 segundo nem qualquer fallback temporal escondido.
+
+TESTE 4:
+
+- Confirmar que os 10 gráficos aparecem corretamente nos respetivos cards.
+
+6.2. Testes do KAIZÉN
+
+TESTE 5:
+
+- Selecionar uma estratégia.
+- Confirmar que todas as entradas dependem dos sinais emitidos por ela.
+
+TESTE 6:
+
+- Simular várias oportunidades.
+- Confirmar que não existem entradas simultâneas duplicadas.
+
+TESTE 7:
+
+- Gerar um alerta estatístico de risco.
+- Confirmar que o alerta é apresentado sem provocar uma paragem automática indevida.
+
+TESTE 8:
+
+- Confirmar que falhas técnicas e limites financeiros rígidos continuam protegidos.
+
+6.3. Testes do MULTI REAL
+
+TESTE 9:
+
+- Associar estratégias diferentes a mercados diferentes.
+- Confirmar que cada mercado utiliza apenas os sinais da estratégia correspondente.
+
+TESTE 10:
+
+- Simular sinais simultâneos.
+- Confirmar que são respeitados os limites configurados e que não existem entradas duplicadas.
+
+6.4. Testes do Martingale universal
+
+TESTE 11:
+
+- Selecionar Martingale da estratégia.
+- Confirmar que o motor utiliza essa configuração.
+
+TESTE 12:
+
+- Selecionar Martingale gerado por IA.
+- Confirmar que o motor utiliza a configuração gerada.
+
+TESTE 13:
+
+- Selecionar Martingale da biblioteca.
+- Confirmar que o motor utiliza exatamente o método selecionado.
+
+TESTE 14:
+
+- Criar um método com fórmula personalizada.
+- Confirmar que a fórmula é interpretada e executada corretamente.
+
+TESTE 15:
+
+- Criar um método com memória de perdas acumuladas.
+- Confirmar que a memória permanece consistente entre operações.
+
+TESTE 16:
+
+- Confirmar que todas as telas acedem à mesma biblioteca central.
+
+6.5. Testes do Martingale parcelado
+
+TESTE 17:
+Stake 35 → LOSS → WIN → WIN.
+
+Esperado: 35 → 70 → 70 → 35, desde que a dívida esteja recuperada.
+
+TESTE 18:
+Stake 35 → LOSS → WIN → LOSS → WIN → WIN.
+
+Esperado:
+
+- A primeira vitória não reinicia a recuperação.
+- A perda adicional aumenta a dívida.
+- A recuperação continua corretamente.
+
+TESTE 19:
+Stake 35 → LOSS → LOSS → LOSS → WIN → WIN.
+
+Esperado:
+
+- Todas as perdas entram na dívida.
+- As parcelas e os ciclos são atualizados corretamente.
+- Não existe reinício indevido.
+
+TESTE 20:
+Stake 35 → LOSS → WIN → WIN, mas o lucro líquido acumulado ainda não cobre a dívida.
+
+Esperado:
+
+- Não reiniciar a stake base.
+- Manter a recuperação ativa.
+
+6.6. Testes de regressão
+
+TESTE 21:
+
+- Confirmar que as estratégias existentes continuam a emitir os mesmos sinais.
+
+TESTE 22:
+
+- Confirmar que a execução Deriv continua funcional.
+
+TESTE 23:
+
+- Confirmar que os restantes mercados e telas não foram afetados.
+
+TESTE 24:
+
+- Confirmar que a persistência funciona após atualização e reconexão.
+
+TESTE 25:
+
+- Confirmar que não existem compras duplicadas, resultados processados duas vezes ou estados inconsistentes.
+
+---
+
+PARTE 7 — REGRA OBRIGATÓRIA DE CORREÇÃO DE ERROS
+
+Esta instrução é fundamental.
+
+Não quero que o trabalho seja considerado concluído apenas porque o código foi escrito.
+
+O processo deve ser:
+
+1. Implementar as alterações.
+2. Executar os testes.
+3. Identificar todos os erros.
+4. Corrigir os erros encontrados.
+5. Executar novamente os testes afetados.
+6. Executar os testes de regressão.
+7. Repetir o processo até todos os testes aplicáveis passarem.
+
+Se um teste falhar, não ignorar a falha nem declarar sucesso parcial como conclusão.
+
+Investigar a causa, corrigir e repetir.
+
+Se um teste depender de API real, dados indisponíveis ou ambiente externo, identificar claramente essa limitação e não fingir que foi aprovado.
+
+Não modificar outras partes do sistema para contornar um teste falhado.
+
+No final, apresentar um relatório com:
+
+- Ficheiros alterados.
+- Causa dos problemas encontrados.
+- Correções realizadas.
+- Testes executados.
+- Testes aprovados.
+- Testes reprovados e respetivas correções.
+- Limitações que ainda existam.
+
+Só considerar a implementação concluída quando todos os testes aplicáveis estiverem aprovados e as funcionalidades anteriores relevantes continuarem a funcionar.
+
+INSTRUÇÃO FINAL — PRESERVAÇÃO ABSOLUTA
+
+Implementar exclusivamente as quatro áreas solicitadas:
+
+1. HÍBRIDA.
+2. KAIZÉN.
+3. MULTI REAL.
+4. MARTINGALE UNIVERSAL.
+
+Não alterar o mercado ACCUMULATORS nem qualquer outra área.
+
+Não remover funcionalidades existentes.
+
+Não substituir o motor central.
+
+Não inventar APIs internas.
+
+Não alterar os sinais de entrada das estratégias.
+
+Não mudar os parâmetros que não foram solicitados.
+
+Não realizar refatorações gerais.
+
+Fazer backup, implementar por etapas, testar, corrigir e validar.
+
+O objetivo é corrigir os erros atuais e tornar o Martingale universal, partilhado e verdadeiramente configurável, mantendo a estabilidade e o comportamento do restante sistema.

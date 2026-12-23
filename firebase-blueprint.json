@@ -1,0 +1,186 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Perfil autenticado do utilizador KAIZEN DERIV PRO BOT sincronizado na nuvem.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Identificador Firebase UID do proprietário.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "Endereço de e-mail normalizado do utilizador.",
+          "maxLength": 254
+        },
+        "name": {
+          "type": "string",
+          "description": "Nome de exibição do utilizador.",
+          "maxLength": 120
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user"],
+          "description": "Papel imutável do utilizador na plataforma."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da última atualização."
+        }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt", "updatedAt"]
+    },
+    "UserWorkspace": {
+      "title": "UserWorkspace",
+      "description": "Estado completo do workspace (estratégias, preferências, sinais, multi-real) do utilizador.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase UID do proprietário.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "schemaVersion": {
+          "type": "integer",
+          "description": "Versão do schema do workspace."
+        },
+        "activeStrategyId": {
+          "type": "string",
+          "description": "ID da estratégia ativa no Dashboard.",
+          "maxLength": 128
+        },
+        "strategies": {
+          "type": "array",
+          "description": "Lista limitada de estratégias do utilizador."
+        },
+        "preferences": {
+          "type": "object",
+          "description": "Preferências gerais, saldo virtual, Kaizén e mercados ativos."
+        },
+        "sinais": {
+          "type": "object",
+          "description": "Configuração persistente da tela Sinais."
+        },
+        "multiReal": {
+          "type": "object",
+          "description": "Configuração persistente da tela Multi-Real."
+        },
+        "runtimeRisk": {
+          "type": "object",
+          "description": "Estado de risco e Martingale Universal."
+        },
+        "clientUpdatedAt": {
+          "type": "number",
+          "description": "Epoch em milissegundos da última alteração no cliente."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor na criação."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp do servidor da última atualização."
+        }
+      },
+      "required": ["ownerId", "schemaVersion", "activeStrategyId", "strategies", "preferences", "clientUpdatedAt", "createdAt", "updatedAt"]
+    },
+    "UserSoundSettings": {
+      "title": "UserSoundSettings",
+      "description": "Preferências persistentes de alertas sonoros WIN/LOSS.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase UID do proprietário.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "enabled": {
+          "type": "boolean",
+          "description": "Se os sons de operação estão ativados."
+        },
+        "volume": {
+          "type": "number",
+          "description": "Volume de 0.0 a 1.0."
+        },
+        "playWin": {
+          "type": "boolean",
+          "description": "Reproduzir som em WIN confirmado."
+        },
+        "playLoss": {
+          "type": "boolean",
+          "description": "Reproduzir som em LOSS confirmado."
+        },
+        "onlyReal": {
+          "type": "boolean",
+          "description": "Restringir sons apenas a operações reais."
+        },
+        "winStyle": {
+          "type": "string",
+          "enum": ["chime", "bell", "pulse"],
+          "maxLength": 32
+        },
+        "lossStyle": {
+          "type": "string",
+          "enum": ["alert", "tone", "soft"],
+          "maxLength": 32
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["ownerId", "enabled", "volume", "playWin", "playLoss", "onlyReal", "winStyle", "lossStyle", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Marcador de privilégio administrativo controlado exclusivamente via consola.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "required": ["uid"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Perfil privado do utilizador."
+    },
+    "/users/{userId}/workspace/{docId}": {
+      "schema": { "$ref": "#/entities/UserWorkspace" },
+      "description": "Snapshot de workspace sincronizado por utilizador."
+    },
+    "/users/{userId}/meta/{docId}": {
+      "schema": { "$ref": "#/entities/UserSoundSettings" },
+      "description": "Preferências de som WIN/LOSS por utilizador."
+    },
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Controlo administrativo restrito."
+    }
+  }
+}

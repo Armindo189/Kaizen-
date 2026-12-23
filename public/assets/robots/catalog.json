@@ -1,0 +1,450 @@
+[
+  {
+    "id": "builtin-kaizen-prime",
+    "name": "Kaizén Prime 3D",
+    "category": "3D Realista",
+    "url": "/assets/robots/kaizen-prime.jpg",
+    "format": "jpg",
+    "isFlagship": true
+  },
+  {
+    "id": "builtin-apex-cyber",
+    "name": "Apex Cyber 3D",
+    "category": "3D Realista",
+    "url": "/assets/robots/apex-cyber.jpg",
+    "format": "jpg",
+    "isFlagship": true
+  },
+  {
+    "id": "builtin-gold-sovereign",
+    "name": "Gold Sovereign 3D",
+    "category": "3D Realista",
+    "url": "/assets/robots/gold-sovereign.jpg",
+    "format": "jpg",
+    "isFlagship": true
+  },
+  {
+    "id": "builtin-crimson-pulse",
+    "name": "Crimson Pulse 3D",
+    "category": "3D Realista",
+    "url": "/assets/robots/crimson-pulse.jpg",
+    "format": "jpg",
+    "isFlagship": true
+  },
+  {
+    "id": "builtin-aqua-quantum",
+    "name": "Aqua Quantum 3D",
+    "category": "3D Realista",
+    "url": "/assets/robots/aqua-quantum.jpg",
+    "format": "jpg",
+    "isFlagship": true
+  },
+  {
+    "id": "builtin-emerald-vortex",
+    "name": "Emerald Vortex 3D",
+    "category": "3D Realista",
+    "url": "/assets/robots/emerald-vortex.jpg",
+    "format": "jpg",
+    "isFlagship": true
+  },
+  {
+    "id": "builtin-bot-01",
+    "name": "Valkyrie MK-I",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-01.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-02",
+    "name": "Chronos MK-II",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-02.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-03",
+    "name": "Obsidian PRO",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-03.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-04",
+    "name": "Zenith AI",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-04.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-05",
+    "name": "Orion CORE",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-05.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-06",
+    "name": "Hyperion PRIME",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-06.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-07",
+    "name": "Aegis X9",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-07.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-08",
+    "name": "Sentinel V4",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-08.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-09",
+    "name": "Spectre ELITE",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-09.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-10",
+    "name": "Nova Z1",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-10.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-11",
+    "name": "Titan QUANT",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-11.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-12",
+    "name": "Krypton ALPHA",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-12.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-13",
+    "name": "Phantom BETA",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-13.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-14",
+    "name": "Pulse ULTRA",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-14.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-15",
+    "name": "Vertex MAX",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-15.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-16",
+    "name": "Cipher NEO",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-16.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-17",
+    "name": "Helix ZERO",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-17.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-18",
+    "name": "Stratos ONE",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-18.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-19",
+    "name": "Nexus EVO",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-19.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-20",
+    "name": "Vector RX",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-20.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-21",
+    "name": "Sovereign SX",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-21.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-22",
+    "name": "Omega FX",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-22.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-23",
+    "name": "VectorX VX",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-23.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-24",
+    "name": "Viper HX",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-24.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-25",
+    "name": "Astra GT",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-25.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-26",
+    "name": "Cobalt S2",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-26.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-27",
+    "name": "Neon S3",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-27.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-28",
+    "name": "Atlas S4",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-28.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-29",
+    "name": "Kinetix T1",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-29.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-30",
+    "name": "Quantum T7",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-30.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-31",
+    "name": "Mirage C4",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-31.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-32",
+    "name": "Matrix R8",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-32.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-33",
+    "name": "Echo K9",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-33.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-34",
+    "name": "Horizon M5",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-34.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-35",
+    "name": "Prism P6",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-35.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-36",
+    "name": "Arcturus X2",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-36.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-37",
+    "name": "Solstice Q8",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-37.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-38",
+    "name": "Flux N1",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-38.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-39",
+    "name": "Catalyst D9",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-39.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-40",
+    "name": "Ronin V2",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-40.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-41",
+    "name": "Paladin E5",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-41.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-42",
+    "name": "Hydra L3",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-42.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-43",
+    "name": "Mirai A7",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-43.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-44",
+    "name": "Zero B6",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-44.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-45",
+    "name": "Apex G4",
+    "category": "Mecha",
+    "url": "/assets/robots/bot-45.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-46",
+    "name": "Sigma Z9",
+    "category": "Gold VIP",
+    "url": "/assets/robots/bot-46.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-47",
+    "name": "Delta U1",
+    "category": "Tactical",
+    "url": "/assets/robots/bot-47.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-48",
+    "name": "Turbo F2",
+    "category": "Stealth",
+    "url": "/assets/robots/bot-48.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-49",
+    "name": "Goliath H8",
+    "category": "Cyber",
+    "url": "/assets/robots/bot-49.svg",
+    "format": "svg",
+    "isFlagship": false
+  },
+  {
+    "id": "builtin-bot-50",
+    "name": "Vortex J5",
+    "category": "Quantum",
+    "url": "/assets/robots/bot-50.svg",
+    "format": "svg",
+    "isFlagship": false
+  }
+]

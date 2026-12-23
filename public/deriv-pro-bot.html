@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deriv Pro Bot</title>
+<meta name="description" content="Deriv Pro Bot trading application">
+<meta property="og:title" content="Deriv Pro Bot">
+<meta property="og:description" content="Deriv Pro Bot trading application">
+<style>
+:root{--bg:#070b0d;--panel:#0d1316;--panel2:#10191d;--line:#1b2b2f;--green:#00f5a0;--green2:#00b878;--text:#e8fff6;--muted:#78908a;--red:#ff5570;--yellow:#ffd166;--blue:#53b7ff;--shadow:0 18px 50px rgba(0,0,0,.35)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 70% 0,#10241f 0,#070b0d 38%);color:var(--text);font-family:Inter,Segoe UI,Arial,sans-serif;min-height:100vh}
+button,input,select,textarea{font:inherit}button{cursor:pointer}
+.app{display:flex;min-height:100vh}.side{width:225px;background:#080d0f;border-right:1px solid var(--line);padding:18px 12px;position:fixed;inset:0 auto 0 0;z-index:10}
+.logo{font-weight:900;font-size:20px;padding:8px 10px 24px}.logo span{color:var(--green)}
+.nav button{width:100%;border:0;background:transparent;color:#8fa59f;text-align:left;padding:12px 13px;border-radius:10px;margin:2px 0}.nav button:hover,.nav button.active{background:#10221d;color:var(--green)}
+.main{margin-left:225px;width:calc(100% - 225px);padding:18px;max-width:1700px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.title h1{font-size:22px;margin:0}.title small{color:var(--muted)}
+.status{display:flex;align-items:center;gap:9px;font-size:12px;color:#9eb3ad}.dot{width:9px;height:9px;border-radius:50%;background:#596966}.dot.live{background:var(--green);box-shadow:0 0 14px var(--green)}.dot.err{background:var(--red)}
+.screen{display:none}.screen.active{display:block}.grid{display:grid;gap:14px}.stats{grid-template-columns:repeat(4,1fr)}.card{background:linear-gradient(145deg,rgba(16,25,29,.97),rgba(9,15,17,.97));border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);padding:16px}.label{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}.value{font-size:24px;font-weight:800;margin-top:7px}.profit{color:var(--green)}.loss{color:var(--red)}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap}.btn{border:1px solid var(--line);background:#10191d;color:#cce7df;padding:9px 12px;border-radius:9px}.btn:hover{border-color:#2d6255}.btn.primary{background:var(--green);color:#03120d;border-color:var(--green);font-weight:800}.btn.danger{background:#32151c;color:#ff9aaa;border-color:#642634}.btn.ghost{background:transparent}.btn.small{padding:7px 9px;font-size:12px}
+.marketbar{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:12px}.marketbar select{width:auto;min-width:170px}
+select,input,textarea{background:#091114;color:var(--text);border:1px solid #203238;border-radius:8px;padding:10px;outline:none}input:focus,select:focus,textarea:focus{border-color:#2c806d}textarea{width:100%;min-height:220px;resize:vertical;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+.chart{height:360px;position:relative;overflow:hidden}.chart canvas{width:100%;height:100%;display:block}.chart-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}.quote{font-size:20px;font-weight:800;color:var(--green)}
+.digits{display:flex;gap:7px;overflow:auto;padding:4px 0}.digit{min-width:38px;height:42px;border:1px solid #1d3430;background:#0b1513;border-radius:8px;display:grid;place-items:center;font-weight:800;font-size:17px}.digit.hot{border-color:#3b7866;color:var(--green)}.digit.cold{color:#9aa8a4}
+.dashboard-bottom{grid-template-columns:1.5fr .8fr}.strategy-mini{display:flex;justify-content:space-between;align-items:center;gap:10px}.strategy-name{font-weight:800}.tag{display:inline-flex;padding:4px 7px;border-radius:99px;background:#102b23;color:var(--green);font-size:11px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.field{display:flex;flex-direction:column;gap:6px;flex:1;min-width:130px}.field label{font-size:11px;color:var(--muted)}.section{margin-bottom:12px}.section summary{cursor:pointer;list-style:none;padding:13px;background:#0b1316;border:1px solid var(--line);border-radius:9px;color:#b8d1ca;font-weight:700}.section summary::-webkit-details-marker{display:none}.section[open] summary{border-radius:9px 9px 0 0;color:var(--green)}.section-body{padding:13px;border:1px solid var(--line);border-top:0;border-radius:0 0 9px 9px}
+.notice{padding:10px 12px;border-radius:9px;background:#101c20;color:#9db1ab;font-size:12px}.notice.warn{border-left:3px solid var(--yellow)}.notice.ok{border-left:3px solid var(--green)}
+.tablewrap{overflow:auto;max-height:430px}table{width:100%;border-collapse:collapse;font-size:12px}th,td{text-align:left;padding:9px;border-bottom:1px solid #18272b}th{color:var(--muted);position:sticky;top:0;background:#0d1518}
+.rule{border:1px solid #1c3034;background:#0b1417;border-radius:9px;padding:10px;margin:8px 0}.rulegrid{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}.group{border-left:2px solid #245c4d;padding-left:10px}.remove{color:#ff8395;background:transparent;border:0}.actions{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.68);display:none;align-items:center;justify-content:center;padding:20px;z-index:30}.modal.show{display:flex}.modalbox{width:min(900px,100%);max-height:90vh;overflow:auto;background:#0b1215;border:1px solid #26423c;border-radius:15px;padding:18px;box-shadow:0 30px 100px #000}.modalhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px}.close{border:0;background:transparent;color:#78908a;font-size:22px}
+.toast{position:fixed;right:18px;bottom:18px;z-index:50;background:#10201b;border:1px solid #286b59;padding:12px 15px;border-radius:10px;display:none}.toast.show{display:block}
+.metric-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.metric{background:#0a1417;padding:12px;border-radius:9px;border:1px solid var(--line)}.metric b{display:block;font-size:18px;margin-top:5px}
+.file{border:1px dashed #315049;padding:14px;border-radius:9px;text-align:center;color:var(--muted)}
+@media(max-width:1000px){.side{width:70px}.logo{font-size:0}.logo span{font-size:20px}.nav button{font-size:0;text-align:center}.nav button::first-letter{font-size:18px}.main{margin-left:70px;width:calc(100% - 70px)}.stats{grid-template-columns:repeat(2,1fr)}.dashboard-bottom{grid-template-columns:1fr}.rulegrid{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.main{padding:10px}.stats{grid-template-columns:1fr 1fr}.chart{height:280px}.metric-grid{grid-template-columns:1fr 1fr}.rulegrid{grid-template-columns:1fr}.top{align-items:flex-start}.title h1{font-size:18px}}
+
+/* ===== MOBILE TERMINAL / DIGIT CANDLE ===== */
+.mobile-market-head{display:flex;flex-direction:column;gap:9px}
+.candle-toolbar{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.candle-toolbar select{width:100%;padding:9px 8px;font-size:12px}
+.candle-live{display:flex;justify-content:space-between;align-items:center;background:#081011;border:1px solid #18302d;border-radius:9px;padding:8px 10px}
+.candle-live .live-digit{font-size:22px;font-weight:900;color:var(--green)}
+.candle-live .live-price{font-size:12px;color:#9eb6af}
+.digit-candle-chart{height:300px!important;padding:5px 0 0}
+.digit-candle-chart canvas{width:100%;height:100%}
+.candle-legend{display:flex;justify-content:space-between;color:#617872;font-size:9px;padding:2px 4px 0}
+.candle-history{display:flex;gap:5px;overflow:auto;padding:7px 0 1px}
+.candle-history span{min-width:25px;height:27px;border-radius:6px;background:#0a1517;border:1px solid #18312f;display:grid;place-items:center;font-weight:800;font-size:12px}
+.candle-history span.current{border-color:var(--green);color:var(--green);box-shadow:0 0 8px rgba(0,245,160,.12)}
+@media(max-width:650px){
+ body{font-size:13px;overflow-x:hidden}
+ .app{display:block}
+ .side{position:fixed;left:0;right:0;bottom:0;top:auto;width:100%;height:61px;padding:5px 4px;background:rgba(7,12,14,.97);border-right:0;border-top:1px solid #1a302e;z-index:100;backdrop-filter:blur(12px)}
+ .logo{display:none}
+ .nav{display:grid;grid-template-columns:repeat(7,1fr);height:100%}
+ .nav button{margin:0;padding:5px 1px;border-radius:8px;text-align:center;font-size:9px;line-height:1.1;white-space:normal}
+ .nav button::first-letter{font-size:16px}
+ .main{margin:0;width:100%;padding:9px 9px 75px;max-width:none}
+ .top{margin:1px 1px 9px}
+ .title h1{font-size:17px}.title small{font-size:9px}
+ .status{font-size:9px;gap:5px}.dot{width:7px;height:7px}
+ .stats{gap:7px;grid-template-columns:repeat(2,1fr)}
+ .card{padding:10px;border-radius:11px;box-shadow:0 8px 25px rgba(0,0,0,.22)}
+ .stats .value{font-size:19px}.label{font-size:9px}
+ .marketbar{display:block;margin-bottom:7px}.marketbar>.row:first-child{width:100%}
+ .marketbar select{width:100%;font-size:12px}
+ .marketbar>.row:last-child{margin-top:7px;justify-content:space-between}
+ .marketbar>.row:last-child .quote{font-size:17px}
+ .marketbar>.row:last-child .btn{font-size:10px;padding:7px}
+ .chart{height:300px}
+ .dashboard-bottom{display:block}
+ .dashboard-bottom>.card{margin-bottom:9px}
+ .digits{gap:4px}.digit{min-width:29px;height:34px;font-size:14px}
+ .strategy-mini{align-items:flex-start}.strategy-name{font-size:12px}
+ .actions{gap:6px}.btn{padding:8px 9px;font-size:11px}
+ .row{gap:7px}.field{min-width:100%;}.metric-grid{gap:7px}
+ .metric{padding:9px}.metric b{font-size:15px}
+ .modal{padding:9px}.modalbox{max-height:92vh;padding:12px;border-radius:12px}
+ .rulegrid{grid-template-columns:1fr 1fr}.section summary{padding:10px;font-size:12px}
+ textarea{min-height:180px}
+}
+
+/* ===== V4 SIMULATION / VALIDATOR ===== */
+.mode-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}.mode-card{border:1px solid #203238;background:#0a1417;border-radius:10px;padding:11px}.mode-card.active{border-color:#2d806d;box-shadow:0 0 0 1px #2d806d inset}.mode-card h4{margin:0 0 5px;font-size:13px}.mode-card p{margin:0;color:var(--muted);font-size:10px;line-height:1.4}.badge{display:inline-block;padding:3px 6px;border-radius:99px;font-size:9px;margin-top:7px;background:#14231f;color:var(--green)}.badge.off{color:#ffd166;background:#2a2110}.check{display:flex;align-items:flex-start;gap:8px;padding:7px 0;border-bottom:1px solid #15282b;font-size:11px}.check:last-child{border-bottom:0}.check.ok b{color:var(--green)}.check.err b{color:var(--red)}.check.warn b{color:var(--yellow)}.script-help{font-size:11px;color:var(--muted);line-height:1.5;background:#081214;border:1px solid #1a3032;border-radius:9px;padding:10px}.virtual-balance{font-size:22px;font-weight:900;color:var(--green)}
+@media(max-width:650px){.mode-grid{grid-template-columns:1fr}.mode-card{padding:9px}.virtual-balance{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="side">
+  <div class="logo">DERIV <span>PRO</span></div>
+  <nav class="nav">
+    <button class="active" data-screen="dashboard">⌂ Dashboard</button>
+    <button data-screen="strategies">🧠 Estratégias</button>
+    <button data-screen="backtest">📈 Backtest</button>
+    <button data-screen="management">⚙ Gerenciamento</button>
+    <button data-screen="api">🔐 API / Conta</button>
+    <button data-screen="notifications">🔔 Notificações</button>
+    <button data-screen="logs">📜 Logs</button>
+  </nav>
+</aside>
+
+<main class="main">
+<header class="top">
+  <div class="title"><h1 id="pageTitle">Dashboard</h1><small>Terminal pessoal · single HTML</small></div>
+  <div class="status"><span class="dot" id="statusDot"></span><span id="statusText">Mercado offline</span></div>
+</header>
+
+<section class="screen active" id="screen-dashboard">
+  <div class="grid stats">
+    <div class="card"><div class="label">Banca</div><div class="value" id="balance">$0.00</div></div>
+    <div class="card"><div class="label">Lucro sessão</div><div class="value profit" id="profit">$0.00</div></div>
+    <div class="card"><div class="label">Win rate</div><div class="value" id="winrate">0%</div></div>
+    <div class="card"><div class="label">Operações</div><div class="value" id="tradeCount">0</div></div>
+  </div>
+
+  <div class="card" style="margin-top:14px">
+    <div class="mobile-market-head">
+      <div class="candle-toolbar">
+        <div><label class="label">Volatilidade</label><select id="marketSelect"><option value="R_10">V10</option><option value="R_25">V25</option><option value="R_50">V50</option><option value="R_75">V75</option><option value="R_100">V100</option><option value="1HZ10V">V10 1s</option><option value="1HZ25V">V25 1s</option><option value="1HZ50V">V50 1s</option><option value="1HZ75V">V75 1s</option><option value="1HZ100V">V100 1s</option></select></div>
+        <div><label class="label">Histórico</label><select id="digitWindow"><option value="15">15 ticks</option><option value="25">25 ticks</option><option value="50">50 ticks</option><option value="100">100 ticks</option></select></div>
+      </div>
+      <div class="candle-live"><div><span class="label">TICK EM TEMPO REAL</span><div class="live-digit" id="liveDigit">—</div></div><div style="text-align:right"><span class="label">PREÇO</span><div class="live-price" id="quote">—</div></div></div>
+    </div>
+    <div class="digit-candle-chart"><canvas id="liveCanvas"></canvas></div>
+    <div class="candle-legend"><span>0%</span><span>4%</span><span>8%</span><span>12%</span><span>16%</span><span>20%</span><span>25%</span></div>
+    <div class="candle-history" id="candleHistory"></div>
+  </div>
+
+  <div class="grid dashboard-bottom" style="margin-top:14px">
+    <div class="card">
+      <div class="chart-head"><b>Últimos dígitos</b><span class="label">mais recente →</span></div>
+      <div class="digits" id="digits"></div>
+    </div>
+    <div class="card">
+      <div class="label">Estratégia ativa</div>
+      <div class="strategy-mini" style="margin-top:8px"><div><div class="strategy-name" id="activeStrategyName">Frio 8 — exemplo</div><span class="tag" id="activeStrategyTag">PAPER</span></div><button class="btn small" onclick="go('strategies')">🧠 Estratégia</button></div>
+      <div class="actions"><button class="btn primary" id="startBtn">▶ START</button><button class="btn" onclick="openModal('configModal');fillConfig()">⚙ Parâmetros</button><button class="btn" onclick="openStrategyPicker()">🧠 Estratégias</button><button class="btn" onclick="openHybridPro()">⚡ Híbrido Profissional</button></div>
+      <div id="botActivity" class="notice" style="margin-top:10px">Bot parado. Aguardando START.</div>
+    </div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="chart-head"><b>📜 Histórico de operações</b><span class="label">tempo real</span></div><div class="tablewrap" style="margin-top:8px;max-height:360px"><table><thead><tr><th>Hora</th><th>Estratégia</th><th>Contrato</th><th>Stake</th><th>Resultado</th><th>P/L</th><th>Payout</th></tr></thead><tbody id="historyBody"></tbody></table></div></div>
+</section>
+
+<section class="screen" id="screen-strategies">
+  <div class="card">
+    <div class="toolbar" style="margin-bottom:12px"><button class="btn primary" id="manualTab">Construtor Manual</button><button class="btn" id="aiTab">IA / JSON</button><button class="btn" id="scriptTab">⌘ Script</button><button class="btn" id="hybridTab">⚡ Híbridas</button><button class="btn" id="savedTab">📚 Guardadas</button></div>
+    <div class="notice" style="margin-bottom:10px">As estratégias guardam apenas a lógica de entrada e o contrato. <b>Stake, Stop Win, Stop Loss e Martingale são definidos no Dashboard</b> e podem substituir temporariamente os parâmetros da estratégia.</div>
+    <div id="manualPane">
+      <div class="notice"><b>Como funciona:</b> o motor lê os ticks e as percentagens no Dashboard, confirma a condição, espera os ticks definidos e só então consulta a Deriv. A Deriv recebe apenas <b>mercado + tipo de contrato + barreira/duração + stake</b> para devolver o payout real.</div>
+      <div class="section" style="margin-top:10px"><div class="section-body">
+        <div class="row">
+          <div class="field"><label>Nome da estratégia</label><input id="sName" value="Over 2 — pressão de baixa frequência"><small>É apenas o nome que aparecerá na lista de robôs.</small></div>
+          <div class="field"><label>Mercado</label><select id="sMarket"><option value="R_10">V10</option><option value="R_25">V25</option><option value="R_50">V50</option><option value="R_75">V75</option><option value="R_100">V100</option><option value="1HZ10V">V10 1s</option><option value="1HZ25V">V25 1s</option><option value="1HZ50V">V50 1s</option><option value="1HZ75V">V75 1s</option><option value="1HZ100V">V100 1s</option></select><small>Mercado usado pelos ticks. No Dashboard ele pode ser alterado sem recriar a estratégia.</small></div>
+          <div class="field"><label>Tipo de contrato</label><select id="sContract" onchange="updateManualContractFields()"><option value="DIGITOVER">OVER</option><option value="DIGITUNDER">UNDER</option><option value="DIGITDIFF">DIFF</option><option value="DIGITMATCH">MATCH</option><option value="DIGITEVEN">PAR</option><option value="DIGITODD">ÍMPAR</option><option value="CALL">CALL</option><option value="PUT">PUT</option></select><small>Define somente o contrato que será consultado na Deriv depois do sinal.</small></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="field" id="barrierField"><label>Barreira / número</label><input id="sBarrier" type="number" min="0" max="9" value="2"><small>OVER 2 significa ganhar com 3–9. UNDER 2 significa ganhar com 0–1. DIFF/MATCH usam exatamente este dígito.</small></div>
+          <div class="field"><label>Duração do contrato (ticks)</label><input id="sDuration" type="number" min="1" value="1"><small>Quantos ticks depois da entrada o contrato será resolvido no simulador.</small></div>
+          <div class="field"><label>Janela de análise (ticks)</label><input id="sWindow" type="number" min="1" value="25"><small>Quantidade de últimos ticks usada para calcular as percentagens dos dígitos.</small></div>
+          <div class="field"><label>Limite de percentagem</label><input id="sThreshold" type="number" min="0" max="100" step="0.1" value="8"><small>Ex.: 8% = cada dígito escolhido precisa estar abaixo de 8% na janela.</small></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <div class="field"><label>Regra da percentagem</label><select id="sPctMode"><option value="below">Abaixo do limite</option><option value="above">Acima do limite</option></select><small>O motor compara a frequência real de cada dígito com o limite.</small></div>
+          <div class="field"><label>Aguardar antes da entrada</label><input id="sWaitTicks" type="number" min="0" value="3"><small>Depois que a condição fica verdadeira, o motor espera estes ticks. 3 = sinal no tick atual, espera 3 e entra no 4.º tick.</small></div>
+          <div class="field"><label>Cooldown após operação</label><input id="cooldown" type="number" min="0" value="3"><small>Impede outra entrada durante este número de ticks após uma operação.</small></div>
+        </div>
+        <div id="manualContractExplain" class="notice ok" style="margin-top:10px"></div>
+        <div class="section" style="margin-top:10px"><div class="section-body">
+          <div class="notice"><b>💰 Payout do contrato</b><br>O motor local guarda o payout para poder simular sem consultar a Deriv no START. <b>Online</b> consulta uma proposal pública agora e guarda a relação payout/stake. <b>Manual</b> permite definir o payout quando a API estiver indisponível.</div>
+          <div class="row">
+            <div class="field"><label>Modo do payout</label><select id="payoutMode"><option value="manual">✍ Payout manual</option><option value="online">🌐 Payout online da Deriv</option></select><small>Depois de guardar, o START não faz nova consulta.</small></div>
+            <div class="field"><label>Payout (%)</label><input id="payoutValue" type="number" min="0" step="0.01" value="195"><small>Ex.: 195% significa receber $1,95 de payout total para cada $1 de stake se ganhar.</small></div>
+            <div class="field"><label>Stake de teste online</label><input id="payoutProbeStake" type="number" min="0.35" step="0.01" value="0.35"><small>Usada somente para consultar a proposal agora; não é uma entrada.</small></div>
+          </div>
+          <div class="actions"><button class="btn" onclick="applyManualPayout()">💾 Aplicar payout manual</button><button class="btn primary" onclick="fetchOnlinePayoutForManual()">🌐 Consultar payout online</button></div>
+          <div id="payoutStatus" class="notice" style="margin-top:8px">Payout ainda não aplicado.</div>
+        </div></div>
+      </div></div>
+      <div class="actions"><button class="btn primary" onclick="buildManualStrategy()">✓ Guardar estratégia</button><button class="btn" onclick="previewStrategy()">Ver lógica</button><button class="btn" onclick="loadExampleManualStrategy()">Exemplo Over 2</button></div>
+      <div id="manualResult" class="notice" style="margin-top:10px">Aguardando configuração.</div>
+    </div>
+
+    <div id="aiPane" style="display:none">
+      <div class="notice warn">A IA deve gerar a estratégia no formato JSON controlado abaixo. Não é executado JavaScript arbitrário. Isso evita que um script gerado pela IA tenha acesso ao navegador ou às credenciais.</div>
+      <div class="row"><div class="field"><label>Parâmetros</label><select id="aiParamMode"><option value="auto">🤖 Definir automaticamente pela IA</option><option value="manual">✍ Definir manualmente</option></select></div><div class="field"><label>Stake</label><input id="aiStakeManual" type="number" step=".01" value=".35"></div><div class="field"><label>Cooldown</label><input id="aiCooldownManual" type="number" value="3"></div><div class="field"><label>Stop Win</label><input id="aiStopWinManual" type="number" step=".01" value="2"></div><div class="field"><label>Stop Loss</label><input id="aiStopLossManual" type="number" step=".01" value="2"></div><div class="field"><label>Stake máxima</label><input id="aiMaxStakeManual" type="number" step=".01" value="5"></div><div class="field"><label>Máx. operações</label><input id="aiMaxTradesManual" type="number" value="50"></div><div class="field"><label>Martingale</label><select id="aiMgMode"><option value="strategy">Usar o da estratégia</option><option value="ai">🤖 IA define</option><option value="manual">✍ Manual</option></select></div></div>
+      <textarea id="aiJson" spellcheck="false"></textarea>
+      <div class="actions"><button class="btn primary" onclick="validateAI()">✓ Validar</button><button class="btn" onclick="validateAIProposal()">🧪 Testar proposal Deriv</button><button class="btn" onclick="saveAIStrategy()">💾 Guardar</button><button class="btn" onclick="loadExampleAI()">Exemplo</button><button class="btn" onclick="applyAIParameters()">🤖 Aplicar parâmetros</button></div>
+      <div id="aiResult" class="notice" style="margin-top:10px">Aguardando validação.</div>
+    </div>
+
+    <div id="scriptPane" style="display:none">
+      <div class="notice ok"><b>⌘ Script Livre.</b> Aqui o script é o próprio motor da estratégia. Podes usar JavaScript normal com variáveis, funções, contadores, múltiplas estratégias, recuperação, filtros e regras próprias. O ambiente de execução é isolado: <b>buy()</b> apenas gera uma ordem virtual e não dá acesso ao DOM, credenciais ou conta real.</div>
+      <div class="script-help" style="margin-top:10px"><b>API disponível:</b> <code>onTick(tick)</code>, <code>onTrade(result)</code>, <code>buy({contract_type, barrier, duration, duration_unit, amount})</code>, <code>pause(segundos)</code>, <code>console.log()</code>. O teu código pode ser livre; o motor só intercepta <b>buy()</b> e transforma-o numa entrada simulada. Ex.: o teu próprio <code>analyzeDigits()</code>, <code>shouldTrade()</code>, martingale, várias condições e várias estratégias são aceites.</div>
+      <div class="section" style="margin-top:10px"><div class="section-body"><div class="notice"><b>💰 Payout guardado para o script</b> — o START usa o valor guardado e não consulta a Deriv novamente.</div><div class="row"><div class="field"><label>Modo</label><select id="scriptPayoutMode"><option value="manual">Manual</option><option value="online">Online Deriv</option></select></div><div class="field"><label>Payout (%)</label><input id="scriptPayoutValue" type="number" min="0" step="0.01" value="195"></div></div><div class="actions"><button class="btn" onclick="applyScriptPayoutManual()">💾 Aplicar manual</button><button class="btn primary" onclick="fetchOnlinePayoutForScript()">🌐 Consultar online</button></div><div id="scriptPayoutStatus" class="notice">Payout ainda não aplicado.</div></div></div><textarea id="strategyScript" spellcheck="false" placeholder="// O teu JavaScript livre
+function onTick(tick) {
+  // analisa o tick
+  if (/* tua condição */) buy({contract_type:'DIGITOVER', barrier:'1', duration:1, duration_unit:'t', amount:0.35});
+}"></textarea>
+      <div class="row" style="margin-top:10px"><div class="field"><label>Nome</label><input id="scriptName" value="Script Strategy"></div><div class="field"><label>Cooldown</label><input id="scriptCooldown" type="number" value="3"></div></div>
+      <div class="actions"><button class="btn primary" onclick="validateScriptStrategy()">✓ Compilar e validar</button><button class="btn" onclick="loadExampleScript()">Exemplo</button><button class="btn" onclick="previewCompiledScript()">Ver JSON</button></div>
+      <div id="scriptResult" class="notice" style="margin-top:10px">Aguardando compilação.</div>
+    </div>
+    <div id="hybridPane" style="display:none"><div class="notice ok"><b>⚡ Híbrida por Script Livre:</b> o JavaScript pode conter duas, três ou dezenas de estratégias internas, cada uma com a sua própria análise. O motor não impõe sintaxe de estratégia. <b>Apenas Stake e Stop Loss ficam no Dashboard.</b></div><div class="script-help" style="margin-top:10px"><b>Exemplo:</b><br><code>STRATEGY A: cold(8,25) AND freq(8,25)&lt;=3</code><br><code>STRATEGY B: even AND last&gt;=5</code><br><code>ENTRY: MAJORITY(A,B)</code><br><code>CONTRACT: DIGITDIFF</code><br><code>BARRIER: 8</code><br><code>DURATION: 1</code><br><br>Também suporta <code>ENTRY: ALL(A,B)</code> ou <code>ENTRY: ANY(A,B)</code>. Condições: cold, hot, freq, freqpct, last, even, odd, quote, change e comparadores.</div><div class="row" style="margin-top:10px"><div class="field"><label>Nome</label><input id="hybridName" value="Híbrida por Script"></div></div><div class="section" style="margin-top:10px"><div class="section-body"><div class="notice"><b>💰 Payout da híbrida</b> — fica guardado na estratégia e é usado pelo simulador e backtest.</div><div class="row"><div class="field"><label>Modo</label><select id="hybridPayoutMode"><option value="manual">Manual</option><option value="online">Online Deriv</option></select></div><div class="field"><label>Payout (%)</label><input id="hybridPayoutValue" type="number" min="0" step="0.01" value="195"></div></div><div class="actions"><button class="btn" onclick="applyHybridPayoutManual()">💾 Aplicar manual</button><button class="btn primary" onclick="fetchOnlinePayoutForHybrid()">🌐 Consultar online</button></div><div id="hybridPayoutStatus" class="notice">Payout ainda não aplicado.</div></div></div><textarea id="hybridScript" spellcheck="false" placeholder="STRATEGY A: cold(8,25) AND freq(8,25)<=3
+STRATEGY B: even AND last>=5
+ENTRY: MAJORITY(A,B)
+CONTRACT: DIGITDIFF
+BARRIER: 8
+DURATION: 1"></textarea><div class="actions"><button class="btn primary" onclick="saveHybridScriptStrategy()">✓ Compilar e guardar</button><button class="btn" onclick="loadExampleHybridScript()">Exemplo</button><button class="btn" onclick="previewHybridScript()">Ver JSON</button></div><div id="hybridResult" class="notice" style="margin-top:10px">O script híbrido ainda não foi compilado.</div></div>
+    <div id="savedPane" style="display:none"><div class="actions" style="margin-bottom:10px"><button class="btn danger" onclick="openModal('trashModal');renderTrash()">🗑 Lixeira</button></div><div id="savedList"></div></div>
+  </div>
+</section>
+
+<section class="screen" id="screen-backtest">
+  <div class="card">
+    <h3>Backtest histórico</h3>
+    <div class="notice">Escolha o mercado e o intervalo. O botão de download usa <code>ticks_history</code> sem autenticação e exporta CSV. O backtest usa o mesmo motor de regras da execução.</div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>Mercado</label><select id="btMarket"><option value="R_10">V10</option><option value="R_25">V25</option><option value="R_50">V50</option><option value="R_75">V75</option><option value="R_100">V100</option><option value="1HZ10V">V10 1s</option><option value="1HZ25V">V25 1s</option><option value="1HZ50V">V50 1s</option><option value="1HZ75V">V75 1s</option><option value="1HZ100V">V100 1s</option></select></div>
+      <div class="field"><label>Início</label><input id="btStart" type="datetime-local"></div>
+      <div class="field"><label>Fim</label><input id="btEnd" type="datetime-local"></div>
+      <div class="field"><label>Estratégia</label><select id="btStrategy"></select></div>
+    </div>
+    <div class="actions"><button class="btn primary" onclick="downloadCSV()">⬇ Baixar CSV</button><label class="btn">📂 Carregar CSV<input id="csvFile" type="file" accept=".csv,text/csv" hidden></label><button class="btn" onclick="runBacktest()">▶ Executar</button></div>
+    <div id="btStatus" class="notice" style="margin-top:10px">Nenhum dado carregado.</div>
+  </div>
+  <div class="grid metric-grid" style="margin-top:14px">
+    <div class="metric"><span class="label">Trades</span><b id="btTrades">0</b></div><div class="metric"><span class="label">Wins</span><b id="btWins">0</b></div><div class="metric"><span class="label">Losses</span><b id="btLosses">0</b></div><div class="metric"><span class="label">Resultado</span><b id="btProfit">$0.00</b></div>
+  </div>
+  <div class="card" style="margin-top:14px"><div class="chart"><canvas id="equityCanvas"></canvas></div></div>
+</section>
+
+<section class="screen" id="screen-management">
+  <div class="card"><h3>Gerenciamento</h3>
+    <div class="notice">A gestão financeira foi movida para o card <b>⚙ Parâmetros</b> do Dashboard. Assim a estratégia fica limpa e pode ser reutilizada com qualquer gestão.</div>
+    <details class="section" open><summary>Modo de operação</summary><div class="section-body"><div class="mode-grid"><div class="mode-card active"><h4>🟢 LIVE SIMULATION</h4><p>Sem login. Usa ticks públicos reais da Deriv e executa tudo virtualmente.</p><span class="badge">ATIVO</span></div><div class="mode-card"><h4>🟡 DEMO</h4><p>Reservado para a próxima fase: OAuth + WebSocket autenticado.</p><span class="badge off">FASE CLOUD</span></div><div class="mode-card"><h4>🔴 REAL</h4><p>Bloqueado nesta versão para impedir ordens com dinheiro real.</p><span class="badge off">BLOQUEADO</span></div></div><input id="mode" type="hidden" value="paper"><div class="row" style="margin-top:12px"><div class="field"><label>Máx. trades</label><input id="mMaxTrades" type="number"></div><div class="field"><label>Pagamento virtual estimado (%)</label><input id="virtualPayout" type="number" step=".1" min="0" max="100" value="195"></div></div></div></details>
+<details class="section" open><summary>💰 Banca virtual</summary><div class="section-body"><div class="virtual-balance" id="virtualBalanceLarge">$100.00</div><div class="row" style="margin-top:10px"><div class="field"><label>Banca inicial</label><input id="virtualInitial" type="number" step=".01" min="0" value="100"></div><button class="btn primary" onclick="applyVirtualBalance()">Aplicar</button><button class="btn" onclick="resetSimulation()">↺ Reset sessão</button></div><div class="notice" style="margin-top:10px">A banca virtual é separada da conta Deriv. Nenhuma ordem real é enviada neste modo.</div></div></details>
+  </div>
+</section>
+
+<section class="screen" id="screen-api">
+  <div class="card">
+    <h3>🔐 Conta Deriv — próxima fase</h3>
+    <div class="notice ok"><b>Login oficial da Deriv</b><br>Toque em conectar → a Deriv abre → faça login (se necessário) → autorize o Deriv Pro Bot → volte automaticamente para o aplicativo.</div>
+    <div class="actions" style="margin-top:12px"><button class="btn" style="width:100%;min-height:52px;font-size:16px" onclick="toast('Login Demo/Real será ativado na fase Cloudflare/OAuth')">🔒 LOGIN RESERVADO PARA A FASE CLOUD</button></div>
+    <details class="section" style="margin-top:12px"><summary>⚙ Configuração da autorização</summary><div class="section-body">
+      <div class="field"><label>OAuth Client ID</label><input id="oauthClientId" placeholder="Client ID da aplicação OAuth"></div>
+      <div class="field" style="margin-top:10px"><label>Redirect URI registado na Deriv</label><input id="oauthRedirectUri" placeholder="https://seu-dominio.com/callback"></div>
+      <div class="actions" style="margin-top:10px"><button class="btn" onclick="saveOAuthConfig()">Guardar configuração</button></div>
+    </div></details>
+    <div id="oauthStatus" class="notice" style="margin-top:10px">● Conta Deriv não conectada.</div>
+    <div class="notice warn" style="margin-top:10px">Para o retorno automático completo, o bot precisa estar publicado em HTTPS e o Redirect URI deve estar registado exatamente na aplicação OAuth da Deriv. O OAuth atual da Deriv usa Authorization Code + PKCE. Este Worker faz a troca segura do código por token e devolve a sessão ao bot.</div>
+  </div>
+  <div class="card" style="margin-top:14px">
+    <h3>🔑 Ligação manual (PAT)</h3>
+    <div class="notice warn">PAT é enviado somente pela ligação HTTPS segura para a gateway do aplicativo, que chama a API Options da Deriv e devolve uma URL WebSocket OTP de uso único. O App ID é obrigatório. Se ativar a opção de guardar, o token fica armazenado no localStorage deste navegador/ficheiro; não partilhe este HTML com o token gravado.</div>
+    <div class="row" style="margin-top:12px">
+      <div class="field"><label>App ID</label><input id="appId" placeholder="Seu App ID"></div>
+      <div class="field"><label>Account ID</label><input id="accountId" placeholder="Será preenchido automaticamente"></div>
+      <div class="field"><label>Modo</label><select id="apiMode"><option value="demo">DEMO</option><option value="real">REAL</option></select></div>
+    </div>
+    <div class="field" style="margin-top:10px"><label>Personal Access Token</label><input id="apiToken" type="password" placeholder="PAT / token"></div>
+    <div class="row" style="margin-top:10px"><label><input type="checkbox" id="rememberCreds"> Guardar credenciais neste dispositivo e reconectar ao abrir</label></div>
+    <div class="actions"><button class="btn" onclick="detectAccounts()">🔎 Detectar minhas contas</button><button class="btn primary" onclick="connectAccount()">🔐 Conectar conta</button><button class="btn danger" onclick="disconnectAccount()">Desligar</button><button class="btn" onclick="clearSavedCreds()">Apagar credenciais guardadas</button></div>
+    <div id="apiStatus" class="notice" style="margin-top:12px">Conta não ligada.</div>
+  </div>
+</section>
+
+<section class="screen" id="screen-notifications"><div class="card"><h3>Notificações</h3><div class="row"><label><input type="checkbox" id="notifyTrade" checked> Operação</label><label><input type="checkbox" id="notifyStop" checked> Stop</label><label><input type="checkbox" id="notifyConnection" checked> Conexão</label></div></div></section>
+<section class="screen" id="screen-logs"><div class="card"><h3>Logs</h3><div class="actions"><button class="btn" onclick="clearLogs()">Limpar</button></div><div class="tablewrap"><table><thead><tr><th>Hora</th><th>Nível</th><th>Mensagem</th></tr></thead><tbody id="logs"></tbody></table></div></div></section>
+</main>
+</div>
+
+<div class="modal" id="configModal"><div class="modalbox"><div class="modalhead"><h3>⚙ Parâmetros do robô</h3><button class="close" onclick="closeModal('configModal')">×</button></div><div class="notice">Estes parâmetros pertencem à <b>sessão de operação</b>, não à estratégia. Assim a mesma estratégia pode ser usada com várias gestões.</div><div class="row" style="margin-top:10px"><div class="field"><label>Stake base</label><input id="qStake" type="number" min=".01" step=".01"></div><div class="field"><label>Stop Win</label><input id="qStopWin" type="number" min="0" step=".01"></div><div class="field"><label>Stop Loss</label><input id="qStopLoss" type="number" min="0" step=".01"></div><div class="field"><label>Stake máxima</label><input id="qMaxStake" type="number" min=".01" step=".01"></div><div class="field"><label>Máx. operações</label><input id="qMaxTrades" type="number" min="0" step="1"></div></div><div class="field" style="margin-top:12px"><label>Martingale</label><select id="qMgType"><option value="none">Não usar</option><option value="classic">Clássico — multiplicador</option><option value="parcels">Parcelado — N perdas</option><option value="fibonacci">Fibonacci</option><option value="anti">Anti-Martingale</option><option value="custom">Personalizado</option><option value="ai">🤖 Deixar a IA definir</option></select></div><div id="mgConfig" class="row" style="margin-top:10px"></div><div class="notice" style="margin-top:10px" id="mgExplain">Escolha um tipo de martingale.</div><div class="actions"><button class="btn primary" onclick="saveQuickConfig()">✓ Aplicar parâmetros</button><button class="btn" onclick="resetRuntimeParameters()">↺ Voltar ao padrão da estratégia</button></div></div></div>
+
+<div class="modal" id="analysisModal"><div class="modalbox"><div class="modalhead"><h3>📊 Análise do mercado</h3><button class="close" onclick="closeModal('analysisModal')">×</button></div><div class="metric-grid"><div class="metric"><span class="label">Tick atual</span><b id="aQuote">—</b></div><div class="metric"><span class="label">Último dígito</span><b id="aDigit">—</b></div><div class="metric"><span class="label">Hot</span><b id="aHot">—</b></div><div class="metric"><span class="label">Cold</span><b id="aCold">—</b></div></div><div id="dist" style="margin-top:14px"></div></div></div>
+
+<div class="modal" id="jsonModal"><div class="modalbox"><div class="modalhead"><h3>Estratégia JSON</h3><button class="close" onclick="closeModal('jsonModal')">×</button></div><textarea id="jsonPreview" readonly></textarea></div></div>
+<div class="modal" id="trashModal"><div class="modalbox"><div class="modalhead"><h3>🗑 Lixeira de robôs</h3><button class="close" onclick="closeModal('trashModal')">×</button></div><div class="notice">Robôs eliminados ficam aqui e podem ser recuperados. A estratégia ativa nunca é apagada sem primeiro escolher outra.</div><div id="trashList" style="margin-top:10px"></div></div></div>
+<div class="modal" id="strategyPickerModal"><div class="modalbox"><div class="modalhead"><h3>🧠 Selecionar estratégia</h3><button class="close" onclick="closeModal('strategyPickerModal')">×</button></div><div class="notice">Escolha o robô que será usado no próximo START.</div><div id="strategyPickerList" style="margin-top:10px"></div></div></div>
+<div class="modal" id="hybridProModal"><div class="modalbox"><div class="modalhead"><h3>⚡ Híbrido Profissional — Operação</h3><button class="close" onclick="closeModal('hybridProModal')">×</button></div><div class="row"><div class="field"><label>Estratégia híbrida</label><select id="hybridRunSelect"></select></div><div class="field"><label>Stake</label><input id="hybridStake" type="number" step=".01" value=".35"></div><div class="field"><label>Stop Loss</label><input id="hybridStopLoss" type="number" step=".01" value="2"></div></div><div class="actions"><button class="btn primary" onclick="startHybridPro()">▶ START HÍBRIDO</button><button class="btn danger" onclick="stopHybridPro()">■ STOP</button></div><div id="hybridStatus" class="notice" style="margin-top:10px">Híbrido parado.</div><div class="tablewrap" style="margin-top:10px;max-height:300px"><table><thead><tr><th>Hora</th><th>Estratégias</th><th>Entrada</th><th>Resultado</th><th>P/L</th></tr></thead><tbody id="hybridHistory"></tbody></table></div></div></div>
+<div class="toast" id="toast"></div>
+
+<script>
+const PUBLIC_WS='wss://api.derivws.com/trading/v1/options/ws/public';
+const API_BASE='/api';
+const LS='deriv_pro_single_v3';
+const defaultStrategy={
+ id:'demo-frio8',name:'Frio 8 — exemplo',market:'1HZ100V',
+ contract:{type:'DIGITDIFF',duration:1,duration_unit:'t',barrier:8},
+ stake:.35,cooldown:3,entry:{op:'AND',rules:[{type:'cold_digit',window:8,op:'==',value:'current'}]},
+ risk:{stopWin:2,stopLoss:2,martingale:1,maxStake:5,maxTrades:50}
+};
+const state={
+ publicWs:null,authWs:null,req:1,market:'1HZ100V',ticks:[],prices:[],digits:[],pipSize:null,
+ balance:100,virtualInitial:100,virtualPayout:95,sessionProfit:0,trades:[],running:false,pendingPaper:null,pendingProposal:null,signalQueue:null,lastTradeEpoch:0,runtimeRisk:null,hybridRunning:false,hybridPending:null,hybridTrades:[],
+ strategies:[defaultStrategy],activeStrategy:defaultStrategy,mode:'paper',logs:[],saved:null,trash:[],
+ btTicks:[],btEquity:[],btPipSize:null,proposalWaiters:{}
+};
+function $(id){return document.getElementById(id)}
+function log(level,msg){state.logs.unshift({time:new Date().toLocaleTimeString(),level,msg});state.logs=state.logs.slice(0,300);renderLogs();saveState();console.log(level,msg)}
+function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');setTimeout(()=>$('toast').classList.remove('show'),2600)}
+function saveState(){localStorage.setItem(LS,JSON.stringify({strategies:state.strategies,activeId:state.activeStrategy?.id,mode:'paper',logs:state.logs,settings:getSettings(),runtimeRisk:state.runtimeRisk,saved:null,trash:state.trash,virtualInitial:state.virtualInitial,virtualPayout:state.virtualPayout}))}
+function getSettings(){return state.runtimeRisk||{stake:.35,stopWin:2,stopLoss:2,maxStake:5,maxTrades:50,mg:{type:'none'}}}
+function loadState(){
+ try{const x=JSON.parse(localStorage.getItem(LS)||'{}');if(Array.isArray(x.strategies)&&x.strategies.length)state.strategies=x.strategies;state.activeStrategy=state.strategies.find(s=>s.id===x.activeId)||state.strategies[0];state.mode='paper';state.logs=x.logs||[];state.virtualInitial=Number(x.virtualInitial??100);state.balance=state.virtualInitial;state.virtualPayout=Number(x.virtualPayout??95);state.runtimeRisk=x.runtimeRisk||null;state.signalQueue=null;state.pendingPaper=null;state.pendingProposal=null;state.saved=x.saved||null;state.trash=Array.isArray(x.trash)?x.trash:[];ensureBuiltInStrategies();}catch(e){ensureBuiltInStrategies()}
+ if($('mode'))$('mode').value='paper';if($('marketSelect'))$('marketSelect').value=state.market;if($('virtualInitial'))$('virtualInitial').value=state.virtualInitial;if($('virtualPayout'))$('virtualPayout').value=state.virtualPayout;
+}
+function builtInStrategies(){
+ return [
+  {id:'builtin-cold8',name:'Frio 8',market:'1HZ100V',contract:{type:'DIGITDIFF',duration:1,duration_unit:'t',barrier:8},stake:.35,cooldown:3,entry:{op:'AND',rules:[{type:'cold_digit',window:25,op:'==',value:8},{type:'frequency',window:25,digit:8,op:'<=',value:3}]},risk:{stopWin:2,stopLoss:2,martingale:1,maxStake:5,maxTrades:50},payoutConfig:{mode:'manual',value:195,source:'manual'}},
+  {id:'builtin-over5',name:'Over 5 — Frequência',market:'1HZ100V',contract:{type:'DIGITOVER',duration:1,duration_unit:'t',barrier:5},stake:.35,cooldown:2,entry:{op:'AND',rules:[{type:'frequency',window:15,digit:'current',op:'<=',value:2},{type:'cold_digit',window:15,op:'==',value:'current'}]},risk:{stopWin:2,stopLoss:2,martingale:1,maxStake:5,maxTrades:50},payoutConfig:{mode:'manual',value:195,source:'manual'}},
+  {id:'builtin-under4',name:'Under 4 — Frio',market:'1HZ100V',contract:{type:'DIGITUNDER',duration:1,duration_unit:'t',barrier:4},stake:.35,cooldown:2,entry:{op:'AND',rules:[{type:'cold_digit',window:25,op:'==',value:3},{type:'frequency',window:25,digit:3,op:'<=',value:3}]},risk:{stopWin:2,stopLoss:2,martingale:1,maxStake:5,maxTrades:50},payoutConfig:{mode:'manual',value:195,source:'manual'}},
+  {id:'builtin-match7',name:'Match 7 — Hot',market:'1HZ100V',contract:{type:'DIGITMATCH',duration:1,duration_unit:'t',barrier:7},stake:.35,cooldown:4,entry:{op:'AND',rules:[{type:'hot_digit',window:25,op:'==',value:7},{type:'frequency',window:25,digit:7,op:'>=',value:4}]},risk:{stopWin:2,stopLoss:2,martingale:1,maxStake:5,maxTrades:50},payoutConfig:{mode:'manual',value:195,source:'manual'}}
+ ];
+}
+function ensureBuiltInStrategies(){
+ const builtins=builtInStrategies();
+ builtins.forEach(b=>{if(!state.strategies.some(s=>s.id===b.id)&&!state.trash.some(s=>s.id===b.id))state.strategies.push(b)});
+ if(!state.activeStrategy||!state.strategies.some(s=>s.id===state.activeStrategy.id))state.activeStrategy=state.strategies[0];
+ saveState();
+}
+function setStatus(text,type=''){ $('statusText').textContent=text;$('statusDot').className='dot '+type }
+function go(name){document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));$('screen-'+name).classList.add('active');document.querySelectorAll('.nav button').forEach(x=>x.classList.toggle('active',x.dataset.screen===name));$('pageTitle').textContent=document.querySelector(`[data-screen="${name}"]`).textContent.replace(/^\S+\s*/,'');}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{go(b.dataset.screen);if(b.dataset.screen==='strategies')showStrategyPane('saved')});
+function openModal(id){$(id).classList.add('show');if(id==='analysisModal')renderAnalysis();if(id==='historyModal')renderHistory()}
+function closeModal(id){$(id).classList.remove('show')}
+window.onclick=e=>{if(e.target.classList.contains('modal'))e.target.classList.remove('show')};
+
+function connectPublic(){
+ if(state.publicWs && state.publicWs.readyState===1){subscribeMarket();return}
+ state.publicWs=new WebSocket(PUBLIC_WS);
+ state.publicWs.onopen=()=>{setStatus('Mercado ligado','live');log('INFO','WebSocket público ligado');subscribeMarket();};
+ state.publicWs.onmessage=e=>handlePublic(JSON.parse(e.data));
+ state.publicWs.onerror=()=>{setStatus('Erro no mercado','err');log('ERROR','WebSocket público apresentou erro')};
+ state.publicWs.onclose=()=>{setStatus('Mercado offline');setTimeout(()=>connectPublic(),4000)};
+}
+function subscribeMarket(){
+ if(!state.publicWs||state.publicWs.readyState!==1)return;
+ try{state.publicWs.send(JSON.stringify({forget_all:'ticks',req_id:state.req++}));}catch(_){}
+ state.publicWs.send(JSON.stringify({ticks:state.market,subscribe:1,req_id:state.req++}));
+ state.publicWs.send(JSON.stringify({ticks_history:state.market,end:'latest',count:120,style:'ticks',subscribe:0,req_id:state.req++}));
+}
+function handlePublic(d){
+ if(d.msg_type==='proposal'&&d.proposal){const w=state.proposalWaiters?.[d.req_id];if(w){if(w.timer)clearTimeout(w.timer);delete state.proposalWaiters[d.req_id];w.resolve(d.proposal)}return}if(d.msg_type==='history'&&d.history){const p=d.history.prices||[],t=d.history.times||[];state.pipSize=d.pip_size||state.pipSize;state.ticks=[];p.forEach((price,i)=>state.ticks.push({price:+price,epoch:+t[i]}));syncDerived();drawLive();return}
+ if(d.msg_type==='tick'&&d.tick){const t={price:+d.tick.quote,epoch:+d.tick.epoch};state.pipSize=d.tick.pip_size||state.pipSize;state.ticks.push(t);if(state.ticks.length>500)state.ticks.shift();syncDerived();drawLive();if(state.pendingPaper)resolvePaper(t);if(state.running)evaluateStrategy(t)}
+ if(d.error){const w=state.proposalWaiters?.[d.req_id];if(w){if(w.timer)clearTimeout(w.timer);delete state.proposalWaiters[d.req_id];w.reject(Error(d.error.message||d.error.code||'Proposal rejeitada pela Deriv'))}log('ERROR',d.error.message||'Erro Deriv');}
+}
+function syncDerived(){
+ state.prices=state.ticks.map(x=>x.price);
+ state.digits=state.ticks.map(x=>getLastDigit(x.price,state.pipSize));
+ $('quote').textContent=state.ticks.length?formatPrice(state.ticks.at(-1).price):'—';
+ $('liveDigit').textContent=state.digits.length?state.digits.at(-1):'—';
+ renderDigits();
+ renderCandleHistory();
+ drawLive();
+ updateStats();
+}
+function formatPrice(v){return Number(v).toLocaleString('en-US',{minimumFractionDigits:Math.min(8,state.pipSize||2),maximumFractionDigits:Math.min(8,state.pipSize||8)})}
+function getLastDigit(price,pip){
+ const s=String(price);
+ if(pip!=null){const fixed=Number(price).toFixed(Math.min(8,pip));return +fixed.replace('.','').slice(-1)}
+ const parts=s.split('.');return +(parts[1]?parts[1].slice(-1):parts[0].slice(-1))
+}
+function renderDigits(){
+ const arr=state.digits.slice(-24);
+ $('digits').innerHTML=arr.map((d,i)=>`<span class="digit ${i===arr.length-1?'hot':''}">${d}</span>`).join('')
+}
+function renderCandleHistory(){
+ const n=+$('digitWindow')?.value||15;
+ const arr=state.digits.slice(-n);
+ $('candleHistory').innerHTML=arr.map((d,i)=>`<span class="${i===arr.length-1?'current':''}">${d}</span>`).join('');
+}
+function digitStats(){
+ const n=+$('digitWindow')?.value||15, arr=state.digits.slice(-n), c=Array(10).fill(0);
+ arr.forEach(d=>{if(Number.isInteger(d))c[d]++});
+ return c.map(v=>arr.length?v/arr.length*100:0);
+}
+function candleColor(p){
+ if(p<=4) return '#ff5570';
+ if(p<16) return '#ff9f43';
+ return '#00f5a0';
+}
+function drawLive(){
+ const c=$('liveCanvas'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+ if(r.width<10||r.height<10)return;
+ c.width=r.width*d;c.height=r.height*d;
+ const x=c.getContext('2d');x.setTransform(d,0,0,d,0,0);
+ const w=r.width,h=r.height;x.clearRect(0,0,w,h);
+
+ x.fillStyle='#071012';x.fillRect(0,0,w,h);
+ const top=16,bottom=30,left=8,right=8,gh=h-top-bottom,maxP=25;
+ [0,4,8,12,16,20,25].forEach(p=>{
+   const y=top+gh-(p/maxP)*gh;
+   x.strokeStyle=p===0?'rgba(255,255,255,.16)':'rgba(60,110,99,.18)';
+   x.lineWidth=1;x.beginPath();x.moveTo(left,y);x.lineTo(w-right,y);x.stroke();
+   x.fillStyle='#5e7771';x.font='9px Segoe UI,Arial';x.textAlign='left';
+   x.fillText(p+'%',left+2,y-3);
+ });
+
+ const pct=digitStats(), area=w-left-right, slot=area/10;
+ const bodyW=Math.max(16,Math.min(30,slot*.48));
+
+ pct.forEach((p,digit)=>{
+   const cx=left+slot*digit+slot/2;
+   const cl=candleColor(p);
+   const barH=Math.max(p>0?4:2,(p/maxP)*gh);
+   const y=top+gh-barH;
+
+   x.strokeStyle=cl;x.globalAlpha=.55;x.lineWidth=2;
+   x.beginPath();x.moveTo(cx,Math.max(top,y-7));x.lineTo(cx,top+gh);x.stroke();
+   x.globalAlpha=1;
+
+   x.fillStyle=cl;
+   x.shadowBlur=p?10:0;x.shadowColor=cl;
+   x.beginPath();
+   const rr=5;
+   x.roundRect(cx-bodyW/2,y,bodyW,barH,rr);x.fill();
+   x.shadowBlur=0;
+
+   x.fillStyle='#e6fff7';x.font='bold 10px Segoe UI,Arial';x.textAlign='center';
+   const label=(Math.round(p*10)/10).toFixed(p%1?'1':'0')+'%';
+   x.fillText(label,cx,Math.max(11,y-5));
+
+   x.fillStyle=digit===state.digits.at(-1)?'#00f5a0':'#7f9891';
+   x.font='bold 12px Segoe UI,Arial';
+   x.fillText(String(digit),cx,h-8);
+ });
+}
+window.onresize=drawLive;
+$('digitWindow').onchange=()=>{renderCandleHistory();drawLive();renderAnalysis()};
+
+function runtimeRisk(){const base=state.activeStrategy?.risk||{},strategyStake=Number(state.activeStrategy?.stake||.35),strategyMg=Number(base.martingale||1);const derivedMg=strategyMg>1?{type:'classic',factor:strategyMg}:{type:(base.martingaleMode==='ai'?'ai':'none')};const r=state.runtimeRisk||{};return {stake:Number(r.stake??strategyStake),stopWin:Number(r.stopWin??base.stopWin??0),stopLoss:Number(r.stopLoss??base.stopLoss??0),maxStake:Number(r.maxStake??base.maxStake??5),maxTrades:Number(r.maxTrades??base.maxTrades??50),mg:r.mg||derivedMg}}
+function martingaleMultiplier(){const mg=runtimeRisk().mg||{type:'none'},ls=lossStreak();if(!ls)return 1;switch(mg.type){case'none':return 1;case'classic':return Math.pow(Math.max(1,Number(mg.factor||2)),ls);case'parcels':return Math.min(ls,Math.max(1,Number(mg.parts||2)));case'fibonacci':{let a=1,b=1;for(let i=0;i<ls;i++){const n=a+b;a=b;b=n}return Math.max(1,a)}case'anti':{let ws=0;for(let i=state.trades.length-1;i>=0;i--){if(state.trades[i].pl>0)ws++;else break}return Math.pow(Math.max(1,Number(mg.factor||2)),Math.min(ws,5));}case'custom':{const seq=String(mg.sequence||'1').split(',').map(Number).filter(Number.isFinite);return seq[Math.min(ls,seq.length-1)]||1}case'ai':return 1;default:return 1}}
+function currentStake(){const r=runtimeRisk();return Math.min(Math.max(.01,r.stake)*martingaleMultiplier(),Math.max(.01,r.maxStake||999999))}
+function lossStreak(){let n=0;for(let i=state.trades.length-1;i>=0;i--){if(state.trades[i].pl<0)n++;else break}return n}
+function getPercentages(windowSize){
+ const n=Math.max(1,Number(windowSize)||25), recent=state.digits.slice(-n), counts=counts10(recent);
+ return counts.map(c=>recent.length?(c/recent.length)*100:0);
+}
+function contractRelevantDigits(contract){
+ const c=contract||{},type=String(c.type||'').toUpperCase(),b=Math.max(0,Math.min(9,Number(c.barrier)||0));
+ if(type==='DIGITOVER') return Array.from({length:b+1},(_,i)=>i);
+ if(type==='DIGITUNDER') return Array.from({length:10-b},(_,i)=>b+i);
+ if(type==='DIGITDIFF'||type==='DIGITMATCH') return [b];
+ if(type==='DIGITEVEN') return [0,2,4,6,8];
+ if(type==='DIGITODD') return [1,3,5,7,9];
+ return [];
+}
+function evaluateStrategyCondition(s){
+ const logic=s?.logic||s?.entry;
+ if(logic?.type==='percent_guard'){
+   const pct=getPercentages(logic.window);
+   const digits=Array.isArray(logic.digits)&&logic.digits.length?logic.digits:contractRelevantDigits(s.contract);
+   if(!digits.length)return false;
+   const threshold=Number(logic.threshold);
+   const tests=digits.map(d=>logic.mode==='above'?pct[d]>threshold:pct[d]<threshold);
+   return logic.require==='any'?tests.some(Boolean):tests.every(Boolean);
+ }
+ if(logic?.type==='price_move'){
+   const n=Math.max(1,Number(logic.window)||3);
+   if(state.ticks.length<=n)return false;
+   const a=state.ticks[state.ticks.length-1-n]?.price,b=state.ticks.at(-1)?.price;
+   if(!Number.isFinite(a)||!Number.isFinite(b)||a===0)return false;
+   const change=(b-a)/Math.abs(a)*100,threshold=Number(logic.threshold)||0;
+   return String(s.contract?.type).toUpperCase()==='CALL'?change>=threshold:change<=-threshold;
+ }
+ return evalNode(logic,state.ticks);
+}
+function queueStrategySignal(s,t){
+ const wait=Math.max(0,Number(s.logic?.waitTicks??s.entry?.waitTicks??s.waitTicks??0));
+ if(wait===0){signalTrade(s,t);return}
+ state.signalQueue={strategyId:s.id,triggerEpoch:t.epoch,remaining:wait,entrySignal:t};
+ $('botActivity').textContent=`🟠 SINAL CONFIRMADO · ${s.name} · condição correta · aguardando ${wait} tick(s) para entrada`;
+ log('SIGNAL',`${s.name}: condição confirmada; aguardando ${wait} tick(s)`);
+}
+function processSignalQueue(t){
+ const q=state.signalQueue;if(!q)return false;
+ if(t.epoch===q.triggerEpoch)return true;
+ q.remaining--;
+ if(q.remaining>0){$('botActivity').textContent=`🟠 SINAL EM ESPERA · ${q.strategyId} · faltam ${q.remaining} tick(s)`;return true}
+ state.signalQueue=null;
+ const s=state.strategies.find(x=>x.id===q.strategyId)||state.activeStrategy;
+ if(state.running&&s)signalTrade(s,t);
+ return true;
+}
+function evaluateStrategy(t){
+ const s=state.activeStrategy,r=runtimeRisk();
+ if(!s||!state.running)return;
+ if(state.pendingPaper||state.pendingProposal)return;
+ if(processSignalQueue(t))return;
+ if(state.trades.length>=r.maxTrades&&r.maxTrades>0){stopBot('Máximo de operações atingido');return}
+ if(state.lastTradeEpoch&&t.epoch-state.lastTradeEpoch<Number(s.cooldown||0))return;
+ if(r.stopWin&&state.sessionProfit>=r.stopWin)return stopBot('STOP WIN atingido');
+ if(r.stopLoss&&state.sessionProfit<=-Math.abs(r.stopLoss))return stopBot('STOP LOSS atingido');
+ if(s?.script?.engine==='free-js-v1'){runFreeScriptTick(s,t);return;}
+ const hit=s.hybrid?evalHybrid(s,t):evaluateStrategyCondition(s);
+ if(hit)queueStrategySignal(s,t);
+}
+function evalNode(node,ticks){if(!node)return false;if(node.op==='AND')return (node.rules||[]).every(r=>evalNode(r,ticks));if(node.op==='OR')return (node.rules||[]).some(r=>evalNode(r,ticks));const last=ticks.at(-1);if(!last)return false;const digit=getLastDigit(last.price,state.pipSize),recent=ticks.slice(-(Number(node.window)||20)).map(t=>getLastDigit(t.price,state.pipSize));switch(node.type){case'last_digit':return compare(digit,node.op,node.value);case'digit_at':{let idx=Math.max(0,ticks.length-1-(Number(node.offset)||0));return compare(getLastDigit(ticks[idx]?.price,state.pipSize),node.op,node.value)}case'frequency':{let d=node.digit==='current'?digit:Number(node.digit);return compare(recent.filter(x=>x===d).length,node.op,Number(node.value))}case'frequency_pct':{let d=node.digit==='current'?digit:Number(node.digit),pct=recent.length?recent.filter(x=>x===d).length/recent.length*100:0;return compare(pct,node.op,Number(node.value))}case'hot_digit':{let counts=counts10(recent),hot=counts.indexOf(Math.max(...counts));return compare(hot,node.op,node.value==='current'?digit:Number(node.value))}case'cold_digit':{let counts=counts10(recent),cold=counts.indexOf(Math.min(...counts));return node.value==='current'?cold===digit:compare(cold,node.op,Number(node.value))}case'sequence':{let seq=String(node.value).replace(/\n/g,'').replace(/[^0-9]/g,'').split('').map(Number),a=recent.slice(-seq.length);return a.length===seq.length&&a.every((v,i)=>v===seq[i])}case'streak':{let n=Number(node.value)||2;if(recent.length<n)return false;let z=recent.slice(-n);return z.every(v=>v===z[0])}case'even_odd':return node.value==='even'?digit%2===0:digit%2!==0;case'quote':return compare(last.price,node.op,Number(node.value));case'change':{let off=Number(node.window)||1;if(ticks.length<=off)return false;return compare(last.price-ticks[ticks.length-1-off].price,node.op,Number(node.value))}default:return false}}
+function compare(a,op,b){if(b==='current')return a===getLastDigit(state.ticks.at(-1).price,state.pipSize);switch(op){case'==':return a==b;case'!=':return a!=b;case'>':return a>b;case'>=':return a>=b;case'<':return a<b;case'<=':return a<=b;default:return false}}
+function counts10(a){const c=Array(10).fill(0);a.forEach(x=>{if(Number.isInteger(x))c[x]++});return c}
+function evalHybrid(s,t){if(s.script?.engine==='free-hybrid-js-v1')return runFreeScriptTick(s,t); if(s.hybrid?.script?.strategies)return evalHybridScript(s,t);const members=(s.hybrid?.strategies||[]).map(id=>state.strategies.find(x=>x.id===id)).filter(Boolean);if(!members.length)return false;const hits=members.map(x=>x.hybrid?evalHybrid(x,t):evaluateStrategyCondition(x));const mode=s.hybrid.mode||'majority';if(mode==='all')return hits.every(Boolean);if(mode==='any')return hits.some(Boolean);return hits.filter(Boolean).length>=Math.ceil(hits.length/2)}
+function evalHybridScript(s,t){const h=s.hybrid.script;if(h?.engine==='free-v2'&&Array.isArray(h.strategies)){const hits=h.strategies.map(x=>evaluateStrategyCondition({contract:x.contract||s.contract,logic:x.logic||x.entry}));const mode=String(h.entryMode||'majority').toLowerCase();if(mode==='all')return hits.length>0&&hits.every(Boolean);if(mode==='any')return hits.some(Boolean);return hits.length>0&&hits.filter(Boolean).length>=Math.ceil(hits.length/2)}if(h?.strategies){const hits=h.strategies.map(x=>evalNode(x.entry,state.ticks));const mode=String(h.entryMode||'majority').toLowerCase();if(mode==='all')return hits.length>0&&hits.every(Boolean);if(mode==='any')return hits.some(Boolean);return hits.length>0&&hits.filter(Boolean).length>=Math.ceil(hits.length/2)}return false}
+function getStrategyPayoutRatio(s){
+ const cfg=s?.payoutConfig||{};
+ const pct=Number(cfg.value);
+ if(Number.isFinite(pct)&&pct>0)return pct/100;
+ return 1.95;
+}
+function payoutLabel(s){const cfg=s?.payoutConfig||{};return cfg.mode==='online'?`ONLINE ${Number(cfg.value||0).toFixed(2)}%`:`MANUAL ${Number(cfg.value||195).toFixed(2)}%`}
+function signalTrade(s,t,order){
+ if(state.pendingPaper||!state.running)return;
+ const ratio=getStrategyPayoutRatio(s);
+ const stake=Number(order?.amount||currentStake());
+ if(!Number.isFinite(ratio)||ratio<=0){$('botActivity').textContent=`🟠 SINAL · ${s.name} · payout inválido`;log('PAYOUT','Estratégia sem payout válido; entrada ignorada.');return;}
+ placeTrade(s,t,{payout:stake*ratio,mode:s?.payoutConfig?.mode||'manual',ratio,stored:true},order);
+}
+function placeTrade(s,t,proposal,orderOverride){
+ const order=orderOverride||{}; state.lastTradeEpoch=t.epoch;
+ const stake=Math.min(Number(order.amount||currentStake()),Math.max(.01,runtimeRisk().maxStake||999999));
+ if(stake>state.balance){stopBot('Banca virtual insuficiente');log('RISK','Stake maior que a banca virtual');return}
+ const duration=Math.max(1,Number(order.duration||s.contract?.duration||1));
+ const payoutRatio=Number(proposal?.ratio||getStrategyPayoutRatio(s));
+ const payout=Number(proposal?.payout||stake*payoutRatio);
+ if(!Number.isFinite(payout)||payout<=0){log('PAYOUT','Payout da estratégia inválido; entrada cancelada.');return}
+ const contract={...s.contract,...order, type:String(order.contract_type||s.contract?.type||'DIGITOVER').toUpperCase(),duration,duration_unit:order.duration_unit||s.contract?.duration_unit||'t'};
+ if(order.barrier!==undefined&&!['CALL','PUT'].includes(contract.type))contract.barrier=Number(order.barrier);
+ s.contract=contract;
+ state.balance-=stake;
+ state.pendingPaper={strategy:s,entry:t,remaining:duration,stake,payout,totalPayout:payout,proposalId:null,openedAt:t.epoch,payoutMode:proposal.mode||s.payoutConfig?.mode||'manual',payoutRatio,contract};
+ updateStats(); $('botActivity').textContent=`🟢 ENTRADA SIMULADA · ${s.name} · ${contractLabel(contract)} · Stake $${stake.toFixed(2)} · ${duration} tick(s) · payout ${payoutLabel(s)}`;
+ log('TRADE',`Entrada simulada · ${contractLabel(contract)} · stake $${stake.toFixed(2)} · payout $${payout.toFixed(2)} · ${payoutLabel(s)}`);
+}
+function resolvePaper(t){const p=state.pendingPaper;if(!p)return;if(t.epoch===p.entry.epoch)return;p.remaining--;if(p.remaining>0)return;state.pendingPaper=null;const s=p.strategy,d1=getLastDigit(t.price,state.pipSize);let win=false;switch(String(s.contract.type).toUpperCase()){case'DIGITDIFF':win=d1!==Number(s.contract.barrier);break;case'DIGITMATCH':win=d1===Number(s.contract.barrier);break;case'DIGITOVER':win=d1>Number(s.contract.barrier);break;case'DIGITUNDER':win=d1<Number(s.contract.barrier);break;case'DIGITEVEN':win=d1%2===0;break;case'DIGITODD':win=d1%2!==0;break;case'CALL':win=t.price>p.entry.price;break;case'PUT':win=t.price<p.entry.price;break;default:win=false}const payout=Number(p.totalPayout);const pl=win?payout-p.stake:-p.stake;if(win)state.balance+=payout;addTrade({contract:s.contract.type,stake:p.stake,pl,win,entry:p.entry.price,exit:t.price,epoch:t.epoch,payout,proposalId:p.proposalId});notifyFreeScriptTrade(s,{profit:pl,win,payout,stake:p.stake,contract:s.contract});$('botActivity').textContent=`${win?'🟢 WIN':'🔴 LOSS'} · ${s.name} · ${win?'+':''}$${pl.toFixed(2)} · payout REAL $${payout.toFixed(2)}`;}
+function addTrade(x){if(state.activeStrategy?.hybrid){state.hybridTrades.unshift({epoch:x.epoch,name:state.activeStrategy.name,entry:marketLabel(state.market),win:x.win,pl:x.pl});renderHybridHistory()}x.strategyName=x.strategyName||state.activeStrategy?.name||'—';state.trades.push(x);state.sessionProfit+=x.pl;updateStats();renderHistory();log('TRADE',`${x.win?'🟢 WIN':'🔴 LOSS'} · ${x.contract} · ${x.pl>=0?'+':''}$${x.pl.toFixed(2)} · payout $${Number(x.payout||0).toFixed(2)}`);if($('notifyTrade')?.checked)toast(x.win?`🟢 WIN +$${x.pl.toFixed(2)}`:`🔴 LOSS -$${Math.abs(x.pl).toFixed(2)}`);checkStops()}
+function checkStops(){const r=runtimeRisk();if(r.stopWin&&state.sessionProfit>=r.stopWin)stopBot('STOP WIN atingido');if(r.stopLoss&&state.sessionProfit<=-Math.abs(r.stopLoss))stopBot('STOP LOSS atingido')}
+function stopBot(reason='Bot parado'){state.running=false;state.pendingPaper=null;state.pendingProposal=null;state.signalQueue=null;updateBotActivity();toast(reason);log('BOT',reason)}
+function updateBotActivity(){const s=state.activeStrategy;if($('startBtn')){$('startBtn').textContent=state.running?'■ STOP':'▶ START';$('startBtn').classList.toggle('danger',state.running);$('startBtn').classList.toggle('primary',!state.running)}if(state.running)$('botActivity').textContent=`🟡 ROBÔ ANALISANDO · ${s?.name||'—'} · mercado ${marketLabel(state.market)} · aguardando sinal`;else $('botActivity').textContent=`⚪ ROBÔ PARADO · ${s?.name||'—'}`}
+function updateStats(){if($('virtualBalanceLarge'))$('virtualBalanceLarge').textContent='$'+Number(state.balance||0).toFixed(2);$('profit').textContent=(state.sessionProfit>=0?'+$':'-$')+Math.abs(state.sessionProfit).toFixed(2);$('profit').className='value '+(state.sessionProfit>=0?'profit':'loss');$('tradeCount').textContent=state.trades.length;const w=state.trades.filter(t=>t.win).length;$('winrate').textContent=state.trades.length?(w/state.trades.length*100).toFixed(1)+'%':'0%';$('balance').textContent='$'+Number(state.balance||0).toFixed(2)}
+$('startBtn').onclick=()=>{if(state.running){stopBot('Bot parado pelo utilizador');return}if(!state.activeStrategy)return;state.signalQueue=null;state.pendingPaper=null;state.running=true;state.market=$('marketSelect').value;connectPublic();updateBotActivity();$('startBtn').textContent='■ STOP';$('startBtn').classList.add('danger');toast('🟡 Bot iniciado — analisando ticks reais');log('BOT',`Bot iniciado com ${state.activeStrategy.name}`)};
+$('marketSelect').onchange=()=>{state.signalQueue=null;state.pendingPaper=null;state.pendingProposal=null;state.market=$('marketSelect').value;connectPublic();log('MARKET','Mercado alterado para '+marketLabel(state.market));if(state.running)updateBotActivity()};
+function marketLabel(v){const m={R_10:'V10',R_25:'V25',R_50:'V50',R_75:'V75',R_100:'V100', '1HZ10V':'V10 1s','1HZ25V':'V25 1s','1HZ50V':'V50 1s','1HZ75V':'V75 1s','1HZ100V':'V100 1s'};return m[v]||v}
+function renderAnalysis(){const n=+$('digitWindow').value||15,a=state.digits.slice(-n),c=counts10(a),hot=c.indexOf(Math.max(...c)),cold=c.indexOf(Math.min(...c));$('aQuote').textContent=$('quote').textContent;$('aDigit').textContent=state.digits.at(-1)??'—';$('aHot').textContent=hot;$('aCold').textContent=cold;$('dist').innerHTML=c.map((v,i)=>{const p=a.length?v/a.length*100:0;return `<div style="display:flex;align-items:center;gap:8px;margin:5px 0"><b style="width:18px">${i}</b><div style="height:8px;border-radius:8px;background:${candleColor(p)};width:${Math.max(4,p*7)}px"></div><span>${p.toFixed(1)}% (${v})</span></div>`}).join('')}
+function renderHistory(){$('historyBody').innerHTML=state.trades.slice().reverse().map(t=>`<tr><td>${new Date(t.epoch*1000).toLocaleTimeString()}</td><td>${escapeHtml(t.strategyName||state.activeStrategy?.name||'—')}</td><td>${t.contract}</td><td>$${Number(t.stake).toFixed(2)}</td><td class="${t.win?'profit':'loss'}">${t.win?'🟢 WIN':'🔴 LOSS'}</td><td class="${t.pl>=0?'profit':'loss'}">${t.pl>=0?'+':''}$${Number(t.pl).toFixed(2)}</td><td>$${Number(t.payout||0).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="7">Sem operações.</td></tr>'}
+function renderLogs(){$('logs').innerHTML=state.logs.map(x=>`<tr><td>${x.time}</td><td>${x.level}</td><td>${escapeHtml(x.msg)}</td></tr>`).join('')}
+function clearLogs(){state.logs=[];renderLogs();saveState()}
+function escapeHtml(s){return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m]))}
+
+function addRule(){const div=document.createElement('div');div.className='rule';div.innerHTML=ruleHTML();$('ruleList').appendChild(div)}
+function addGroup(){const div=document.createElement('div');div.className='rule group';div.innerHTML=`<div class="row"><select class="groupop"><option>AND</option><option>OR</option></select><button class="remove" onclick="this.closest('.rule').remove()">×</button></div><div class="subrules"></div><button class="btn small" onclick="this.previousElementSibling.insertAdjacentHTML('beforeend','<div class=\\'rule\\'>${ruleHTML().replace(/'/g,"&#39;")}</div>')">＋ regra</button>`;$('ruleList').appendChild(div)}
+function ruleHTML(){return `<div class="rulegrid"><select class="rtype"><option value="last_digit">Último dígito</option><option value="frequency">Frequência (contagem)</option><option value="frequency_pct">Frequência (%)</option><option value="hot_digit">Hot digit</option><option value="cold_digit">Cold digit</option><option value="sequence">Sequência</option><option value="streak">Streak</option><option value="even_odd">Par/ímpar</option><option value="quote">Preço</option><option value="change">Variação</option></select><select class="rop"><option>==</option><option>!=</option><option>></option><option>>=</option><option><</option><option><=</option></select><input class="rvalue" placeholder="valor"><input class="rwindow" type="number" placeholder="janela"><button class="remove" onclick="this.closest('.rule').remove()">×</button></div>`}
+function collectRules(container=$('ruleList')){return [...container.children].map(el=>{if(el.querySelector('.subrules'))return{op:el.querySelector('.groupop').value,rules:collectRules(el.querySelector('.subrules'))};const q=s=>el.querySelector(s)?.value;return{type:q('.rtype'),op:q('.rop'),value:isNaN(q('.rvalue'))?q('.rvalue'):Number(q('.rvalue')),window:Number(q('.rwindow'))||20}})}
+function contractLabel(c){const type=String(c?.type||'').toUpperCase(),b=c?.barrier;const names={DIGITOVER:'OVER',DIGITUNDER:'UNDER',DIGITDIFF:'DIFF',DIGITMATCH:'MATCH',DIGITEVEN:'PAR',DIGITODD:'ÍMPAR',CALL:'CALL',PUT:'PUT'};return `${names[type]||type}${['DIGITOVER','DIGITUNDER','DIGITDIFF','DIGITMATCH'].includes(type)?' '+b:''}`}
+function updateManualContractFields(){
+ const type=$('sContract').value,needsBarrier=['DIGITOVER','DIGITUNDER','DIGITDIFF','DIGITMATCH'].includes(type);
+ $('barrierField').style.display=needsBarrier?'block':'none';
+ const info={
+ DIGITOVER:'OVER: o motor observa os dígitos de 0 até a barreira. Ex.: OVER 2 + 8% → se 0, 1 e 2 estiverem todos abaixo de 8%, confirma o sinal e aguarda os ticks definidos.',
+ DIGITUNDER:'UNDER: o motor observa os dígitos da barreira até 9. Ex.: UNDER 3 + 8% → verifica a pressão estatística do grupo antes de entrar.',
+ DIGITDIFF:'DIFF: observa a percentagem do dígito escolhido. Quando a condição for satisfeita, o contrato enviado à Deriv é DIFF com essa barreira.',
+ DIGITMATCH:'MATCH: observa a percentagem do dígito escolhido. Quando a condição for satisfeita, o contrato enviado à Deriv é MATCH.',
+ DIGITEVEN:'PAR: observa 0,2,4,6,8. A condição pode ser abaixo/acima do limite.',
+ DIGITODD:'ÍMPAR: observa 1,3,5,7,9. A condição pode ser abaixo/acima do limite.',
+ CALL:'CALL: usa movimento de preço em ticks. O motor só envia CALL depois de a condição de movimento estar confirmada.',
+ PUT:'PUT: usa movimento de preço em ticks. O motor só envia PUT depois de a condição de movimento estar confirmada.'};
+ $('manualContractExplain').textContent=info[type]||'';
+ const pctLabel=$('sThreshold')?.parentElement?.querySelector('label');
+ const pctInput=$('sThreshold');
+ if(pctLabel){pctLabel.textContent=['CALL','PUT'].includes(type)?'Variação mínima do preço (%)':type==='DIGITEVEN'?'Percentual do grupo PAR':type==='DIGITODD'?'Percentual do grupo ÍMPAR':type==='DIGITDIFF'||type==='DIGITMATCH'?'Percentual do dígito':'Percentual máximo de cada dígito';}
+ if(pctInput){pctInput.title=['CALL','PUT'].includes(type)?'Percentagem mínima de movimento do preço na janela de análise.':'Percentagem usada pelo motor para decidir se os dígitos estão estatisticamente baixos ou altos.';}
+}
+async function fetchOnlinePayout(s,stake,target='payoutStatus'){
+ const el=$(target);if(el){el.className='notice';el.textContent='🌐 Consultando payout da Deriv para este contrato…'}
+ try{
+   if(!state.publicWs||state.publicWs.readyState!==1)throw Error('Mercado público ainda não está ligado. Aguarde a ligação e tente novamente.');
+   const c=s.contract||{},req=state.req++,payload={proposal:1,req_id:req,amount:Number(stake),basis:'stake',contract_type:String(c.type||'').toUpperCase(),currency:'USD',duration:Math.max(1,Number(c.duration||1)),duration_unit:c.duration_unit||'t',underlying_symbol:s.market||state.market,subscribe:0};
+   if(['DIGITDIFF','DIGITMATCH','DIGITOVER','DIGITUNDER'].includes(payload.contract_type))payload.barrier=String(c.barrier);
+   const pr=await new Promise((resolve,reject)=>{const timer=setTimeout(()=>{delete state.proposalWaiters[req];reject(Error('A Deriv não respondeu à proposal.'))},12000);state.proposalWaiters=state.proposalWaiters||{};state.proposalWaiters[req]={resolve:v=>{clearTimeout(timer);delete state.proposalWaiters[req];resolve(v)},reject:e=>{clearTimeout(timer);delete state.proposalWaiters[req];reject(e)}};try{state.publicWs.send(JSON.stringify(payload))}catch(e){clearTimeout(timer);delete state.proposalWaiters[req];reject(e)}});
+   const payout=Number(pr.payout),ask=Number(pr.ask_price);if(!Number.isFinite(payout)||payout<=0||!Number.isFinite(ask)||ask<=0)throw Error('Proposal recebida sem payout/preço válido.');
+   const pct=payout/Number(stake)*100;return{payout,ask,pct,id:pr.id};
+ }catch(e){if(el){el.className='notice warn';el.textContent='⚠️ '+(e.message||'Não foi possível consultar o payout online.')}throw e}
+}
+function applyManualPayout(){const pct=Number($('payoutValue').value);if(!Number.isFinite(pct)||pct<=0){toast('Payout manual inválido');return} $('payoutMode').value='manual';$('payoutStatus').className='notice ok';$('payoutStatus').textContent=`🟢 Payout manual aplicado: ${pct.toFixed(2)}% — este valor será usado no START sem nova consulta.`;toast('Payout manual aplicado')}
+async function fetchOnlinePayoutForManual(){try{const s=getManualPreview();const stake=Math.max(.35,Number($('payoutProbeStake').value||.35));const r=await fetchOnlinePayout(s,stake);$('payoutMode').value='online';$('payoutValue').value=r.pct.toFixed(2);$('payoutStatus').className='notice ok';$('payoutStatus').textContent=`🟢 Payout ONLINE guardado: ${r.pct.toFixed(2)}% · payout $${r.payout.toFixed(2)} para stake $${stake.toFixed(2)} · proposal ${r.id||'—'}. O START não consultará novamente.`;toast('Payout online guardado')}catch(e){}}
+function buildManualStrategy(){
+ const payoutConfig={mode:$('payoutMode')?.value||'manual',value:Number($('payoutValue')?.value||(100+Number(state.virtualPayout||95))),source:($('payoutMode')?.value==='online'?'deriv':'manual')};
+ const type=$('sContract').value,bar=Number($('sBarrier').value||0),window=Number($('sWindow').value||25),threshold=Number($('sThreshold').value||8),wait=Number($('sWaitTicks').value||0);
+ const logic=['CALL','PUT'].includes(type)?{type:'price_move',window,threshold,waitTicks:wait}:{type:'percent_guard',window,threshold,mode:$('sPctMode').value,require:'all',digits:contractRelevantDigits({type,barrier:bar}),waitTicks:wait};
+ const s={id:state.editingStrategyId||'s-'+Date.now(),name:$('sName').value.trim()||'Estratégia',market:$('sMarket').value,contract:{type,duration:Math.max(1,Number($('sDuration').value||1)),duration_unit:'t',...(['CALL','PUT'].includes(type)?{}:{barrier:bar})},cooldown:Math.max(0,Number($('cooldown').value||0)),logic,risk:{maxTrades:50}};
+ if(!s.market||!s.contract.type){toast('Preencha nome, mercado e contrato');return}
+ if(!['CALL','PUT'].includes(type)&&(bar<0||bar>9)){toast('Barreira deve estar entre 0 e 9');return}
+ if(threshold<0||threshold>100){toast('Percentagem deve estar entre 0 e 100');return}
+ const idx=state.strategies.findIndex(x=>x.id===s.id);if(idx>=0)state.strategies[idx]=s;else state.strategies.unshift(s);state.activeStrategy=s;state.runtimeRisk=null;state.editingStrategyId=null;state.signalQueue=null;saveState();renderSaved();updateStrategyUI();$('manualResult').className='notice ok';$('manualResult').textContent=`🟢 Estratégia guardada. Motor: ${logic.type==='percent_guard'?'percentagens reais dos últimos '+window+' ticks':'movimento de preço'} · ${contractLabel(s.contract)} · espera ${wait} tick(s).`;toast(idx>=0?'Estratégia atualizada':'Estratégia guardada');log('STRATEGY',`${s.name} guardada sem validação externa; contrato será enviado somente no sinal.`);
+}
+function getManualPreview(){const type=$('sContract').value,bar=Number($('sBarrier').value||0),window=Number($('sWindow').value||25),threshold=Number($('sThreshold').value||8),wait=Number($('sWaitTicks').value||0);return{id:'preview',name:$('sName').value,market:$('sMarket').value,contract:{type,duration:+$('sDuration').value||1,duration_unit:'t',...(['CALL','PUT'].includes(type)?{}:{barrier:bar})},payoutConfig:{mode:$('payoutMode')?.value||'manual',value:Number($('payoutValue')?.value||(100+Number(state.virtualPayout||95)))},cooldown:+$('cooldown').value||0,logic:['CALL','PUT'].includes(type)?{type:'price_move',window,threshold,waitTicks:wait}:{type:'percent_guard',window,threshold,mode:$('sPctMode').value,require:'all',digits:contractRelevantDigits({type,barrier:bar}),waitTicks:wait}}}
+function loadExampleManualStrategy(){$('sName').value='Over 2 — 0/1/2 abaixo de 8%';$('sContract').value='DIGITOVER';$('sBarrier').value=2;$('sDuration').value=1;$('sWindow').value=25;$('sThreshold').value=8;$('sPctMode').value='below';$('sWaitTicks').value=3;$('cooldown').value=3;updateManualContractFields();toast('Exemplo carregado: se 0,1,2 estiverem abaixo de 8%, espera 3 ticks e entra no 4.º');}
+function previewStrategy(){$('jsonPreview').value=JSON.stringify(getManualPreview(),null,2);openModal('jsonModal')}
+function validateStrategy(s){const e=[];if(!s.name)e.push('Nome obrigatório');if(!s.market)e.push('Mercado obrigatório');if(!s.contract?.type)e.push('Tipo de contrato obrigatório');if(!Number.isFinite(+s.contract?.duration)||+s.contract.duration<1)e.push('Duração inválida');return{ok:!e.length,errors:e}}
+function showValidator(s,target='aiResult'){const v=validateStrategy(s),el=$(target);if(!el)return false;el.className='notice '+(v.ok?'ok':'warn');el.innerHTML=v.ok?'<div class="check ok">✅ <b>ESTRATÉGIA LOCAL OK</b> A lógica será executada pelo motor do bot; a Deriv só recebe o contrato no momento do sinal.</div>':v.errors.map(x=>`<div class="check err">❌ ${escapeHtml(x)}</div>`).join('');return v.ok}
+
+function validateAI(){try{const s=JSON.parse($('aiJson').value);return showValidator(s,'aiResult')}catch(e){$('aiResult').textContent='✕ JSON inválido: '+e.message;$('aiResult').className='notice warn';return false}}
+function saveAIStrategy(){
+ try{let tmp=JSON.parse($('aiJson').value);tmp.payoutConfig=tmp.payoutConfig||{mode:'manual',value:195,source:'manual'};$('aiJson').value=JSON.stringify(tmp,null,2)}catch(_){}if(!validateAI())return;const s=JSON.parse($('aiJson').value);s.id=s.id||'ai-'+Date.now();state.strategies.unshift(s);state.activeStrategy=s;saveState();renderSaved();updateStrategyUI();toast('Estratégia da IA guardada');}
+function renderSaved(){
+ $('savedList').innerHTML=state.strategies.map(s=>`<div class="rule"><div class="strategy-mini"><div><b>${escapeHtml(s.name)}</b><div class="label">${marketLabel(s.market)} · ${s.contract?.type||'HÍBRIDA'} · ${s.hybrid?'Híbrida':''}</div></div><div class="actions" style="margin:0"><button class="btn small primary" onclick="activateStrategy('${s.id}')">Usar</button><button class="btn small" onclick="editStrategy('${s.id}')">✎ Editar</button><button class="btn small danger" onclick="moveToTrash('${s.id}')">🗑</button></div></div></div>`).join('')||'<div class="notice">Nenhum robô guardado.</div>';
+}
+function moveToTrash(id){
+ const s=state.strategies.find(x=>x.id===id); if(!s)return;
+ if(state.strategies.length<=1){toast('Mantenha pelo menos um robô disponível');return}
+ if(state.activeStrategy?.id===id){toast('Selecione outro robô antes de enviar este para a lixeira');return}
+ state.strategies=state.strategies.filter(x=>x.id!==id);state.trash.unshift({...s,deletedAt:Date.now()});saveState();renderSaved();updateStrategyUI();toast('Robô enviado para a lixeira');
+}
+function renderTrash(){
+ $('trashList').innerHTML=state.trash.map(s=>`<div class="rule"><div class="strategy-mini"><div><b>${escapeHtml(s.name)}</b><div class="label">${s.market} · ${s.contract.type}</div></div><div class="actions" style="margin:0"><button class="btn small" onclick="restoreStrategy('${s.id}')">↩ Recuperar</button><button class="btn small danger" onclick="deleteTrash('${s.id}')">Eliminar</button></div></div></div>`).join('')||'<div class="notice">A lixeira está vazia.</div>';
+}
+function restoreStrategy(id){const s=state.trash.find(x=>x.id===id);if(!s)return;const clean={...s};delete clean.deletedAt;state.trash=state.trash.filter(x=>x.id!==id);state.strategies.unshift(clean);saveState();renderTrash();renderSaved();updateStrategyUI();toast('Robô recuperado');}
+function deleteTrash(id){if(!confirm('Eliminar este robô permanentemente?'))return;state.trash=state.trash.filter(x=>x.id!==id);saveState();renderTrash();toast('Robô eliminado permanentemente');}
+function activateStrategy(id){const s=state.strategies.find(x=>x.id===id);if(!s)return;state.activeStrategy=s;state.runtimeRisk=null;saveState();updateStrategyUI();toast('Estratégia ativa: '+s.name+' · gestão voltou ao padrão')}
+function updateStrategyUI(){$('activeStrategyName').textContent=state.activeStrategy.name;$('activeStrategyTag').textContent=state.running?(state.activeStrategy?.hybrid?'HÍBRIDO OPERANDO':'OPERANDO'):'LIVE SIMULATION';$('btStrategy').innerHTML=state.strategies.map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('');refreshHybridChecks();updateHybridRunSelect();updateBotActivity()}
+$('manualTab').onclick=()=>showStrategyPane('manual');$('aiTab').onclick=()=>showStrategyPane('ai');$('scriptTab').onclick=()=>showStrategyPane('script');$('hybridTab').onclick=()=>showStrategyPane('hybrid');$('savedTab').onclick=()=>showStrategyPane('saved');
+function showStrategyPane(x){$('manualPane').style.display=x==='manual'?'block':'none';$('aiPane').style.display=x==='ai'?'block':'none';$('scriptPane').style.display=x==='script'?'block':'none';$('hybridPane').style.display=x==='hybrid'?'block':'none';$('savedPane').style.display=x==='saved'?'block':'none';if(x==='hybrid')refreshHybridChecks();if(x==='saved')renderSaved()}
+function renderMartingaleConfig(){const type=$('qMgType').value,box=$('mgConfig'),ex=$('mgExplain');if(type==='none'){box.innerHTML='';ex.textContent='Sem progressão de stake.'}else if(type==='classic'){box.innerHTML='<div class="field"><label>Multiplicador</label><input id="mgFactor" type="number" min="1" step="0.1" value="2"></div>';ex.textContent='A stake aumenta pelo multiplicador após cada perda consecutiva.'}else if(type==='parcels'){box.innerHTML='<div class="field"><label>Parcelas por perda</label><input id="mgParts" type="number" min="1" step="1" value="2"></div>';ex.textContent='Divide a progressão em partes e avança uma parcela por perda.'}else if(type==='fibonacci'){box.innerHTML='';ex.textContent='Progressão Fibonacci sobre perdas consecutivas.'}else if(type==='anti'){box.innerHTML='<div class="field"><label>Multiplicador</label><input id="mgFactor" type="number" min="1" step="0.1" value="2"></div>';ex.textContent='Aumenta após WIN e volta ao início após LOSS.'}else if(type==='custom'){box.innerHTML='<div class="field"><label>Sequência de multiplicadores</label><input id="mgSequence" value="1,2,3,5,8"></div>';ex.textContent='Defina livremente os multiplicadores por sequência.'}else{box.innerHTML='';ex.textContent='A IA escolherá a progressão durante a sessão; sem acesso a credenciais.'}}
+$('qMgType').onchange=renderMartingaleConfig;
+function fillConfig(){const r=runtimeRisk(),mg=r.mg||{type:'none'};$('qStake').value=r.stake;$('qStopWin').value=r.stopWin;$('qStopLoss').value=r.stopLoss;$('qMaxStake').value=r.maxStake;$('qMaxTrades').value=r.maxTrades;$('qMgType').value=mg.type||'none';renderMartingaleConfig();if($('mgFactor'))$('mgFactor').value=mg.factor||2;if($('mgParts'))$('mgParts').value=mg.parts||2;if($('mgSequence'))$('mgSequence').value=mg.sequence||'1,2,3,5,8'}
+function readMg(){const type=$('qMgType').value,m={type};if(type==='classic'||type==='anti')m.factor=Number($('mgFactor')?.value||2);if(type==='parcels')m.parts=Number($('mgParts')?.value||2);if(type==='custom')m.sequence=$('mgSequence')?.value||'1,2,3,5,8';return m}
+function saveQuickConfig(){state.runtimeRisk={stake:Number($('qStake').value||.35),stopWin:Number($('qStopWin').value||0),stopLoss:Number($('qStopLoss').value||0),maxStake:Number($('qMaxStake').value||5),maxTrades:Number($('qMaxTrades').value||0),mg:readMg()};saveState();closeModal('configModal');toast('✓ Parâmetros aplicados à sessão');log('RISK',`Gestão aplicada: ${state.runtimeRisk.mg.type}`);}
+function resetRuntimeParameters(){state.runtimeRisk=null;saveState();fillConfig();toast('Parâmetros voltaram ao padrão da estratégia')}
+function saveManagement(){saveQuickConfig()}
+function openStrategyPicker(){renderStrategyPicker();openModal('strategyPickerModal')}
+function renderStrategyPicker(){$('strategyPickerList').innerHTML=state.strategies.map(s=>`<div class="rule"><div class="strategy-mini"><div><b>${escapeHtml(s.name)}</b><div class="label">${marketLabel(s.market)} · ${s.contract?.type||'HÍBRIDA'}</div></div><button class="btn small primary" onclick="activateFromPicker('${s.id}')">Selecionar</button></div></div>`).join('')}
+function activateFromPicker(id){activateStrategy(id);closeModal('strategyPickerModal')}
+function editStrategy(id){const s=state.strategies.find(x=>x.id===id);if(!s)return;if(s.hybrid){showStrategyPane('hybrid');$('hybridName').value=s.name;return}$('sName').value=s.name||'';$('sMarket').value=s.market||state.market;$('sContract').value=s.contract?.type||'DIGITOVER';$('sDuration').value=s.contract?.duration||1;$('sBarrier').value=s.contract?.barrier??2;const l=s.logic||{};$('sWindow').value=l.window||25;$('sThreshold').value=l.threshold??8;$('sPctMode').value=l.mode||'below';$('sWaitTicks').value=l.waitTicks??0;$('cooldown').value=s.cooldown||0;if($('payoutMode'))$('payoutMode').value=s.payoutConfig?.mode||'manual';if($('payoutValue'))$('payoutValue').value=s.payoutConfig?.value??(100+Number(state.virtualPayout||95));if($('payoutStatus'))$('payoutStatus').textContent=s.payoutConfig?.mode==='online'?`🟢 Payout ONLINE guardado: ${Number(s.payoutConfig.value).toFixed(2)}%`:`✍ Payout MANUAL guardado: ${Number(s.payoutConfig?.value??(100+Number(state.virtualPayout||95))).toFixed(2)}%`;state.editingStrategyId=id;updateManualContractFields();showStrategyPane('manual');go('strategies');toast('Estratégia carregada para edição')}
+function refreshHybridChecks(){const box=$('hybridCheckList');if(!box)return;box.innerHTML=state.strategies.filter(s=>!s.hybrid).map(s=>`<label style="display:block;margin:4px 0"><input type="checkbox" value="${s.id}"> ${escapeHtml(s.name)}</label>`).join('')||'<div class="notice">Guarde estratégias simples primeiro.</div>'}
+function saveHybridStrategy(){
+ const sel=[...document.querySelectorAll('#hybridCheckList input:checked')].map(x=>x.value);
+ if(sel.length<2){toast('Selecione pelo menos 2 estratégias');return}
+ const s={id:'h-'+Date.now(),name:$('hName').value||'Híbrida',hybrid:{strategies:sel,mode:$('hMode').value},contract:{type:'HYBRID',duration:1,duration_unit:'t'},cooldown:+$('hCooldown').value||0,risk:{stake:+$('hStake').value||.35,stopWin:+$('hStopWin').value||0,stopLoss:+$('hStopLoss').value||0,martingale:+$('hMartingale').value||1,maxStake:+$('hMaxStake').value||5,maxTrades:+$('hMaxTrades').value||50}};
+ state.strategies.unshift(s);state.activeStrategy=s;saveState();renderSaved();updateStrategyUI();showStrategyPane('saved');toast('Estratégia híbrida criada');
+}
+function parseFreeHybridScript(txt){
+ const lines=txt.split('\n').map(l=>l.trim()).filter(Boolean);
+ const strategies=[];let entryMode='majority',contract={type:'DIGITDIFF',barrier:8,duration:1,duration_unit:'t'};
+ lines.forEach(l=>{
+   if(/^strategy\s+([a-zA-Z0-9_]+)\s*:/i.test(l)){
+     const parts=l.split(':'),name=parts[0].replace(/^strategy\s+/i,'').trim(),cond=parts.slice(1).join(':').trim();
+     strategies.push({name,entry:parseConditionText(cond)});}
+   else if(/^entry\s*:\s*(all|any|majority)/i.test(l)){entryMode=l.split(':')[1].trim().toLowerCase()}
+   else if(/^contract\s*:\s*([a-zA-Z0-9_]+)/i.test(l)){contract.type=l.split(':')[1].trim().toUpperCase()}
+   else if(/^barrier\s*:\s*([0-9]+)/i.test(l)){contract.barrier=+l.split(':')[1].trim()}
+   else if(/^duration\s*:\s*([0-9]+)/i.test(l)){contract.duration=+l.split(':')[1].trim()}
+ });
+ return {engine:'free-v2',strategies,entryMode,contract};
+}
+function parseConditionText(cond){
+ const tokens=cond.split(/\s+AND\s+|\s+OR\s+/i);
+ const op=cond.includes(' OR ')?'OR':'AND';
+ const rules=tokens.map(t=>{
+   t=t.trim();
+   let m;
+   if((m=t.match(/cold\(([0-9]+),([0-9]+)\)/i))) return {type:'cold_digit',window:+m[2],op:'==',value:+m[1]};
+   if((m=t.match(/hot\(([0-9]+),([0-9]+)\)/i))) return {type:'hot_digit',window:+m[2],op:'==',value:+m[1]};
+   if((m=t.match(/freq\(([0-9]+),([0-9]+)\)\s*(<=|>=|<|>|==|!=)\s*([0-9]+)/i))) return {type:'frequency',digit:+m[1],window:+m[2],op:m[3],value:+m[4]};
+   if((m=t.match(/freqpct\(([0-9]+),([0-9]+)\)\s*(<=|>=|<|>|==|!=)\s*([0-9.]+)/i))) return {type:'frequency_pct',digit:+m[1],window:+m[2],op:m[3],value:+m[4]};
+   if((m=t.match(/last\s*(<=|>=|<|>|==|!=)\s*([0-9]+)/i))) return {type:'last_digit',op:m[1],value:+m[2]};
+   if((m=t.match(/even/i))) return {type:'even_odd',value:'even'};
+   if((m=t.match(/odd/i))) return {type:'even_odd',value:'odd'};
+   if((m=t.match(/quote\s*(<=|>=|<|>|==|!=)\s*([0-9.]+)/i))) return {type:'quote',op:m[1],value:+m[2]};
+   if((m=t.match(/change\(([0-9]+)\)\s*(<=|>=|<|>|==|!=)\s*([0-9.-]+)/i))) return {type:'change',window:+m[1],op:m[2],value:+m[3]};
+   return null;
+ }).filter(Boolean);
+ return {op,rules};
+}
+function applyHybridPayoutManual(){const pct=Number($('hybridPayoutValue').value);if(!Number.isFinite(pct)||pct<=0){toast('Payout manual inválido');return} $('hybridPayoutMode').value='manual';$('hybridPayoutStatus').className='notice ok';$('hybridPayoutStatus').textContent=`🟢 Payout manual aplicado: ${pct.toFixed(2)}%`;toast('Payout manual da híbrida aplicado')}
+async function fetchOnlinePayoutForHybrid(){try{const txt=$('hybridScript').value;const p=parseFreeHybridScript(txt);const s={market:state.market,contract:p.contract||{type:'DIGITDIFF',duration:1,duration_unit:'t',barrier:8}};const r=await fetchOnlinePayout(s,.35,'hybridPayoutStatus');$('hybridPayoutMode').value='online';$('hybridPayoutValue').value=r.pct.toFixed(2);$('hybridPayoutStatus').className='notice ok';$('hybridPayoutStatus').textContent=`🟢 Payout ONLINE guardado: ${r.pct.toFixed(2)}% · proposal ${r.id||'—'}`;toast('Payout online guardado')}catch(e){}}
+function saveHybridScriptStrategy(){
+ const txt=$('hybridScript').value.trim();if(!txt){toast('Escreva o script híbrido');return}
+ const compiled=parseFreeHybridScript(txt);
+ if(!compiled.strategies.length){$('hybridResult').className='notice warn';$('hybridResult').textContent='✕ Nenhuma estratégia válida encontrada no script. Defina ao menos "STRATEGY A: ..."';return}
+ const payoutConfig={mode:$('hybridPayoutMode')?.value||'manual',value:Number($('hybridPayoutValue')?.value||(100+Number(state.virtualPayout||95))),source:($('hybridPayoutMode')?.value==='online'?'deriv':'manual')};
+ const s={id:'hs-'+Date.now(),name:$('hybridName').value.trim()||'Híbrida por Script',hybrid:{script:compiled,strategies:compiled.strategies.map((_,i)=>'sub-'+i),mode:compiled.entryMode},contract:compiled.contract,market:state.market,payoutConfig,cooldown:3,risk:{maxTrades:50}};
+ state.strategies.unshift(s);state.activeStrategy=s;state.runtimeRisk=null;saveState();renderSaved();updateStrategyUI();$('hybridResult').className='notice ok';$('hybridResult').textContent=`✓ Híbrida compilada e guardada com ${compiled.strategies.length} estratégia(s). Modo de entrada: ${compiled.entryMode.toUpperCase()} · Contrato: ${contractLabel(compiled.contract)}`;toast('Híbrida guardada com sucesso');
+}
+function previewHybridScript(){const p=parseFreeHybridScript($('hybridScript').value);$('jsonPreview').value=JSON.stringify(p,null,2);openModal('jsonModal')}
+function loadExampleHybridScript(){
+ $('hybridScript').value=`STRATEGY A: cold(8,25) AND freq(8,25)<=3
+STRATEGY B: even AND last>=5
+ENTRY: MAJORITY(A,B)
+CONTRACT: DIGITDIFF
+BARRIER: 8
+DURATION: 1`;
+ toast('Exemplo de script híbrido carregado');
+}
+function openHybridPro(){updateHybridRunSelect();openModal('hybridProModal')}
+function updateHybridRunSelect(){const sel=$('hybridRunSelect');if(!sel)return;sel.innerHTML=state.strategies.filter(s=>s.hybrid).map(s=>`<option value="${s.id}">${escapeHtml(s.name)}</option>`).join('')||'<option value="">Nenhuma híbrida guardada</option>'}
+function startHybridPro(){
+ const id=$('hybridRunSelect').value,s=state.strategies.find(x=>x.id===id);
+ if(!s){toast('Crie ou selecione uma estratégia híbrida primeiro');return}
+ activateStrategy(id);
+ state.runtimeRisk={stake:+$('hybridStake').value||.35,stopLoss:+$('hybridStopLoss').value||2,stopWin:0,maxStake:5,maxTrades:50,mg:{type:'none'}};
+ state.running=true;connectPublic();updateBotActivity();$('hybridStatus').textContent=`🟢 Híbrido operando: ${s.name}`;toast('Híbrido Profissional em execução');
+}
+function stopHybridPro(){stopBot('Híbrido parado pelo utilizador');$('hybridStatus').textContent='⚪ Híbrido parado';}
+function renderHybridHistory(){const b=$('hybridHistory');if(!b)return;b.innerHTML=state.hybridTrades.slice(0,30).map(t=>`<tr><td>${new Date(t.epoch*1000).toLocaleTimeString()}</td><td>${escapeHtml(t.name)}</td><td>${t.entry}</td><td class="${t.win?'profit':'loss'}">${t.win?'WIN':'LOSS'}</td><td class="${t.pl>=0?'profit':'loss'}">${t.pl>=0?'+':''}$${Number(t.pl).toFixed(2)}</td></tr>`).join('')||'<tr><td colspan="5">Sem operações híbridas.</td></tr>'}
+
+function validateScriptStrategy(){
+ const code=$('strategyScript').value;
+ if(!code.trim()){$('scriptResult').className='notice warn';$('scriptResult').textContent='✕ O script está vazio.';return false}
+ try{
+   const wrapped=buildSandboxedScript(code);
+   const fakeTick={quote:123.456,epoch:Date.now()/1000,pip_size:3,digit:6};
+   wrapped.onTick(fakeTick);
+   $('scriptResult').className='notice ok';
+   $('scriptResult').textContent='✓ Script JavaScript livre compilado com sucesso! Execução de teste no sandbox concluída.';
+   saveScriptStrategyDirect(code);
+   return true;
+ }catch(e){
+   $('scriptResult').className='notice warn';
+   $('scriptResult').textContent='✕ Erro de compilação/execução no sandbox: '+e.message;
+   return false;
+ }
+}
+function buildSandboxedScript(userCode){
+ const orders=[];
+ const sandboxConsole={log:(...args)=>log('SCRIPT',args.join(' ')),warn:(...args)=>log('WARN',args.join(' ')),error:(...args)=>log('ERROR',args.join(' '))};
+ const factory=new Function('console','buy','pause',`
+   "use strict";
+   let __onTick=null, __onTrade=null;
+   ${userCode}
+   if(typeof onTick==='function') __onTick=onTick;
+   if(typeof onTrade==='function') __onTrade=onTrade;
+   return {
+     onTick: function(tick){ if(__onTick) return __onTick(tick); },
+     onTrade: function(res){ if(__onTrade) return __onTrade(res); }
+   };
+ `);
+ let buyFn=(order)=>{orders.push(order)};
+ const inst=factory(sandboxConsole,buyFn,(sec)=>{/* pause */});
+ inst.getOrders=()=>orders;
+ inst.clearOrders=()=>{orders.length=0};
+ return inst;
+}
+function runFreeScriptTick(s,t){
+ try{
+   if(!s._freeScriptInstance)s._freeScriptInstance=buildSandboxedScript(s.script.code);
+   const inst=s._freeScriptInstance;
+   inst.clearOrders();
+   const tickArg={quote:t.price,price:t.price,epoch:t.epoch,pip_size:state.pipSize,digit:getLastDigit(t.price,state.pipSize),ticks:state.ticks.slice(-100),digits:state.digits.slice(-100)};
+   inst.onTick(tickArg);
+   const orders=inst.getOrders();
+   if(orders&&orders.length){
+     const order=orders[0];
+     signalTrade(s,t,order);
+   }
+ }catch(e){log('ERROR',`Falha no script livre: ${e.message}`)}
+}
+function notifyFreeScriptTrade(s,res){try{if(s._freeScriptInstance&&typeof s._freeScriptInstance.onTrade==='function')s._freeScriptInstance.onTrade(res)}catch(e){log('WARN','Erro em onTrade do script: '+e.message)}}
+function applyScriptPayoutManual(){const pct=Number($('scriptPayoutValue').value);if(!Number.isFinite(pct)||pct<=0){toast('Payout manual inválido');return} $('scriptPayoutMode').value='manual';$('scriptPayoutStatus').className='notice ok';$('scriptPayoutStatus').textContent=`🟢 Payout manual aplicado: ${pct.toFixed(2)}%`;toast('Payout manual do script aplicado')}
+async function fetchOnlinePayoutForScript(){try{const s={market:state.market,contract:{type:'DIGITOVER',duration:1,duration_unit:'t',barrier:1}};const r=await fetchOnlinePayout(s,.35,'scriptPayoutStatus');$('scriptPayoutMode').value='online';$('scriptPayoutValue').value=r.pct.toFixed(2);$('scriptPayoutStatus').className='notice ok';$('scriptPayoutStatus').textContent=`🟢 Payout ONLINE guardado: ${r.pct.toFixed(2)}% · proposal ${r.id||'—'}`;toast('Payout online guardado')}catch(e){}}
+function saveScriptStrategyDirect(code){
+ const payoutConfig={mode:$('scriptPayoutMode')?.value||'manual',value:Number($('scriptPayoutValue')?.value||(100+Number(state.virtualPayout||95))),source:($('scriptPayoutMode')?.value==='online'?'deriv':'manual')};
+ const s={id:'script-'+Date.now(),name:$('scriptName').value.trim()||'Script Livre',script:{engine:'free-js-v1',code},contract:{type:'DIGITOVER',duration:1,duration_unit:'t',barrier:1},market:state.market,payoutConfig,cooldown:Math.max(0,Number($('scriptCooldown').value||0)),risk:{maxTrades:50}};
+ state.strategies.unshift(s);state.activeStrategy=s;state.runtimeRisk=null;saveState();renderSaved();updateStrategyUI();toast('Estratégia por Script guardada e ativada');
+}
+function loadExampleScript(){
+ $('strategyScript').value=`// Exemplo de Script Livre: Over 1 quando o dígito anterior for 0
+let lastDigit = null;
+function onTick(tick) {
+  if (lastDigit === 0) {
+    buy({
+      contract_type: 'DIGITOVER',
+      barrier: 1,
+      duration: 1,
+      duration_unit: 't',
+      amount: 0.35
+    });
+  }
+  lastDigit = tick.digit;
+}
+function onTrade(result) {
+  console.log('Trade finalizado: ' + (result.win ? 'WIN' : 'LOSS'));
+}`;
+ toast('Exemplo de Script Livre carregado');
+}
+function previewCompiledScript(){
+ const code=$('strategyScript').value;
+ $('jsonPreview').value=JSON.stringify({engine:'free-js-v1',name:$('scriptName').value,market:state.market,codeLength:code.length,codePreview:code.slice(0,300)},null,2);
+ openModal('jsonModal');
+}
+function downloadCSV(){const m=$('btMarket').value,req=state.req++;state.publicWs.send(JSON.stringify({ticks_history:m,end:'latest',count:5000,style:'ticks',req_id:req}));$('btStatus').textContent='Baixando dados históricos...';const unbind=state.publicWs.onmessage;state.publicWs.onmessage=e=>{const d=JSON.parse(e.data);if(d.req_id===req&&d.history){state.publicWs.onmessage=unbind;const p=d.history.prices,t=d.history.times;let csv='epoch,price\n';p.forEach((v,i)=>csv+=`${t[i]},${v}\n`);const blob=new Blob([csv],{type:'text/csv'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ticks_${m}.csv`;a.click();$('btStatus').textContent='Download concluído!';}};}
+$('csvFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const lines=r.result.trim().split('\n').slice(1);state.btTicks=lines.map(l=>{const[epoch,price]=l.split(',');return{epoch:+epoch,price:+price}});state.btPipSize=null;if(state.btTicks.length){const s=String(state.btTicks[0].price),parts=s.split('.');if(parts[1])state.btPipSize=parts[1].length;}$('btStatus').textContent=`Carregados ${state.btTicks.length} ticks.`;};r.readAsText(f);};
+function runBacktest(){
+ const id=$('btStrategy').value,s=state.strategies.find(x=>x.id===id);
+ if(!s||!state.btTicks.length){toast('Carregue ticks e escolha uma estratégia');return}
+ let balance=100,trades=[],wins=0,losses=0,lastEpoch=0,pending=null;
+ const ticks=state.btTicks;
+ const pip=state.btPipSize;
+ const digits=ticks.map(x=>getLastDigit(x.price,pip));
+ const payoutRatio=getStrategyPayoutRatio(s);
+ function evalHist(idx){
+   const t=ticks[idx];
+   if(s.hybrid){
+     const members=(s.hybrid.strategies||[]).map(sid=>state.strategies.find(x=>x.id===sid)).filter(Boolean);
+     const hits=members.map(m=>evalNode(m.entry,ticks.slice(0,idx+1)));
+     const mode=s.hybrid.mode||'majority';
+     if(mode==='all')return hits.every(Boolean);
+     if(mode==='any')return hits.some(Boolean);
+     return hits.filter(Boolean).length>=Math.ceil(hits.length/2);
+   }
+   return evalNode(s.entry,ticks.slice(0,idx+1));
+ }
+ for(let i=30;i<ticks.length;i++){
+   const t=ticks[i];
+   if(pending){
+     if(t.epoch===pending.entry.epoch)continue;
+     pending.remaining--;
+     if(pending.remaining<=0){
+       const d=getLastDigit(t.price,pip);
+       let win=false;
+       switch(String(s.contract.type).toUpperCase()){
+         case'DIGITDIFF':win=d!==Number(s.contract.barrier);break;
+         case'DIGITMATCH':win=d===Number(s.contract.barrier);break;
+         case'DIGITOVER':win=d>Number(s.contract.barrier);break;
+         case'DIGITUNDER':win=d<Number(s.contract.barrier);break;
+         case'DIGITEVEN':win=d%2===0;break;
+         case'DIGITODD':win=d%2!==0;break;
+         case'CALL':win=t.price>pending.entry.price;break;
+         case'PUT':win=t.price<pending.entry.price;break;
+       }
+       const pl=win?pending.stake*(payoutRatio-1):-pending.stake;
+       balance+=pl;
+       trades.push({win,pl,balance});
+       if(win)wins++;else losses++;
+       pending=null;
+     }
+     continue;
+   }
+   if(lastEpoch&&t.epoch-lastEpoch<s.cooldown)continue;
+   if(evalHist(i)){
+     const stake=s.stake||.35;
+     pending={entry:t,remaining:Math.max(1,Number(s.contract.duration||1)),stake};
+     lastEpoch=t.epoch;
+   }
+ }
+ $('btTrades').textContent=trades.length;
+ $('btWins').textContent=wins;
+ $('btLosses').textContent=losses;
+ $('btProfit').textContent=(balance-100>=0?'+$':'-$')+Math.abs(balance-100).toFixed(2);
+ $('btProfit').className=balance>=100?'profit':'loss';
+ state.btEquity=trades.map(t=>t.balance);
+ drawEquity();
+}
+function drawEquity(){
+ const c=$('equityCanvas'),r=c.getBoundingClientRect(),d=devicePixelRatio||1;
+ if(!state.btEquity.length||r.width<10)return;
+ c.width=r.width*d;c.height=r.height*d;
+ const ctx=c.getContext('2d');ctx.setTransform(d,0,0,d,0,0);
+ const w=r.width,h=r.height;ctx.clearRect(0,0,w,h);
+ const min=Math.min(...state.btEquity),max=Math.max(...state.btEquity),range=(max-min)||1;
+ ctx.strokeStyle='#00f5a0';ctx.lineWidth=2;ctx.beginPath();
+ state.btEquity.forEach((v,i)=>{
+   const x=(i/(state.btEquity.length-1))*w;
+   const y=h-((v-min)/range)*(h-20)-10;
+   if(i===0)ctx.moveTo(x,y);else ctx.lineTo(x,y);
+ });
+ ctx.stroke();
+}
+
+function applyVirtualBalance(){
+ const val=Number($('virtualInitial')?.value);
+ if(!Number.isFinite(val)||val<=0){toast('Valor de banca inválido');return}
+ state.virtualInitial=val;
+ state.balance=val;
+ state.sessionProfit=0;
+ state.trades=[];
+ saveState();
+ updateStats();
+ renderHistory();
+ toast(`Banca virtual definida para $${val.toFixed(2)}`);
+ log('SIMULATION',`Banca virtual ajustada para $${val.toFixed(2)}`);
+}
+function resetSimulation(){
+ state.balance=state.virtualInitial||100;
+ state.sessionProfit=0;
+ state.trades=[];
+ state.signalQueue=null;
+ state.pendingPaper=null;
+ state.pendingProposal=null;
+ saveState();
+ updateStats();
+ renderHistory();
+ toast('Sessão de simulação reiniciada');
+ log('SIMULATION','Reset de sessão efetuado');
+}
+
+loadState();
+connectPublic();
+ensureBuiltInStrategies();
+updateStrategyUI();
+fillConfig();
+updateStats();
+</script>
+</body>
+</html>
