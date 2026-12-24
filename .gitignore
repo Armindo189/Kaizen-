@@ -9,3 +9,7 @@ coverage/
 *.sqlite-journal
 .env*
 !.env.example
+.vercel/
+0026*
+WIN
+*.corrupt.*

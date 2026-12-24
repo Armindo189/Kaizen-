@@ -14,7 +14,7 @@
   'use strict';
 
   const COMPATIBLE_SCANNER_SCREENS = new Set(['dashboard', 'hibrida-dash', 'rise-fall', 'sinais', 'multi-real', 'strategies']);
-  const OPERATING_SCREENS = new Set(['dashboard', 'hibrida-dash', 'rise-fall', 'sinais', 'multi-real', 'kaizen', 'strategies', 'accumulators', 'turbos']);
+  const OPERATING_SCREENS = new Set(['dashboard', 'hibrida-dash', 'rise-fall', 'sinais', 'multi-real', 'kaizen', 'strategies', 'accumulators', 'turbos', 'forex']);
   const DRAG_THRESHOLD_PX = 8;
   const SPHERE_SIZE = 52;
   const DOCK_GAP = 10;
@@ -44,6 +44,7 @@
     // Anel Externo (DIGITS ferramentas + globais Config/API)
     { id: 'scanner', screen: 'scanner', label: 'Scanner', icon: '🔍', ring: 'outer', isAction: true, families: ['digits'] },
     { id: 'strategies', screen: 'strategies', label: 'Estratégias', icon: '🧠', ring: 'outer', families: ['digits'] },
+    { id: 'forex', screen: 'forex', label: 'Forex AI', icon: '💱', ring: 'outer', families: ['digits', 'accumulators', 'turbos'] },
     { id: 'settings', screen: 'settings', label: 'Config', icon: '⚙', ring: 'outer', families: ['digits', 'accumulators', 'turbos'] },
     { id: 'api', screen: 'api', label: 'API', icon: '🔐', ring: 'outer', families: ['digits', 'accumulators', 'turbos'] }
   ];
@@ -278,6 +279,20 @@
         };
       }
 
+      if (screenId === 'forex') {
+        const fx = window.ForexAiTrade;
+        if (!fx || typeof fx.getDockStatus !== 'function') {
+          return { screenId, supported: true, state: 'ERROR', label: 'Forex AI', reason: 'Motor Forex indisponível' };
+        }
+        const st = fx.getDockStatus() || {};
+        return {
+          screenId,
+          supported: true,
+          state: st.state === 'RUNNING' ? 'RUNNING' : 'STOPPED',
+          label: st.label || 'Forex AI'
+        };
+      }
+
       return { screenId, supported: false, state: 'NO_ENGINE', label: 'Sem motor' };
     },
 
@@ -416,6 +431,18 @@
           return { ok: true };
         }
         const res = await t.toggleAuto();
+        if (res && res.ok === false && res.error) {
+          return { ok: false, error: res.error };
+        }
+        return { ok: true };
+      }
+
+      if (screenId === 'forex') {
+        const fx = window.ForexAiTrade;
+        if (!fx || typeof fx.toggleFloatingStartStop !== 'function') {
+          return { ok: false, error: 'Controlador de robôs Forex indisponível.' };
+        }
+        const res = await fx.toggleFloatingStartStop();
         if (res && res.ok === false && res.error) {
           return { ok: false, error: res.error };
         }

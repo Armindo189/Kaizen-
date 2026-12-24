@@ -3,7 +3,31 @@ import crypto from 'crypto';
 import fs from 'fs';
 import path from 'path';
 
-const DB_PATH = path.resolve(process.cwd(), process.env.DATABASE_PATH || './data/deriv_pro.sqlite');
+const IS_VERCEL = Boolean(process.env.VERCEL);
+const DEFAULT_DB_PATH = IS_VERCEL ? '/tmp/deriv_pro.sqlite' : './data/deriv_pro.sqlite';
+const DB_PATH = path.resolve(process.cwd(), process.env.DATABASE_PATH || DEFAULT_DB_PATH);
+export const DB_RUNTIME_INFO = {
+  isVercel: IS_VERCEL,
+  ephemeral: IS_VERCEL && !process.env.DATABASE_PATH,
+  path: DB_PATH
+};
+
+if (IS_VERCEL && !process.env.DATABASE_PATH && !fs.existsSync(DB_PATH)) {
+  const seedCandidates = [
+    path.resolve(process.cwd(), './data/deriv_pro.sqlite')
+  ];
+  for (const seed of seedCandidates) {
+    if (fs.existsSync(seed)) {
+      try {
+        fs.mkdirSync(path.dirname(DB_PATH), { recursive: true });
+        fs.copyFileSync(seed, DB_PATH);
+        break;
+      } catch (seedErr) {
+        console.warn('[Database] Não foi possível copiar seed SQLite para /tmp:', seedErr);
+      }
+    }
+  }
+}
 
 function cleanupAuxiliaryFiles(basePath: string) {
   for (const ext of ['-wal', '-shm', '-journal']) {
@@ -535,6 +559,129 @@ export function initDatabase() {
       updated_at TEXT NOT NULL,
       PRIMARY KEY (owner_key, robot_key)
     );
+
+    -- =========================================================================
+    -- MÓDULO FOREX AI TRADE (isolado, sem alterar tabelas existentes)
+    -- =========================================================================
+    CREATE TABLE IF NOT EXISTS forex_trades (
+      id TEXT PRIMARY KEY,
+      owner_key TEXT NOT NULL,
+      execution_mode TEXT NOT NULL DEFAULT 'SIMULADOR',
+      symbol TEXT NOT NULL,
+      pair_name TEXT,
+      direction TEXT NOT NULL,
+      source_type TEXT NOT NULL DEFAULT 'MANUAL',
+      source_id TEXT,
+      source_name TEXT,
+      strategy_id TEXT,
+      ai_id TEXT,
+      robot_id TEXT,
+      signal_id TEXT,
+      timeframe TEXT NOT NULL DEFAULT '1m',
+      volume REAL NOT NULL DEFAULT 1,
+      entry_price REAL NOT NULL,
+      exit_price REAL,
+      bid_at_entry REAL,
+      ask_at_entry REAL,
+      spread_at_entry REAL,
+      price_source TEXT NOT NULL DEFAULT 'quote',
+      sl_price REAL,
+      tp_price REAL,
+      pnl REAL NOT NULL DEFAULT 0,
+      outcome TEXT NOT NULL DEFAULT 'OPEN',
+      status TEXT NOT NULL DEFAULT 'ABERTA',
+      opened_at TEXT NOT NULL,
+      closed_at TEXT,
+      duration_sec INTEGER NOT NULL DEFAULT 0,
+      notes TEXT,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_forex_trades_owner ON forex_trades(owner_key, opened_at DESC);
+    CREATE INDEX IF NOT EXISTS idx_forex_trades_symbol ON forex_trades(owner_key, symbol, status);
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_forex_trades_signal_unique ON forex_trades(owner_key, signal_id) WHERE signal_id IS NOT NULL AND signal_id <> '';
+
+    CREATE TABLE IF NOT EXISTS forex_strategies (
+      id TEXT PRIMARY KEY,
+      owner_key TEXT NOT NULL,
+      name TEXT NOT NULL,
+      mode TEXT NOT NULL DEFAULT 'simple',
+      description TEXT,
+      config_json TEXT NOT NULL DEFAULT '{}',
+      status TEXT NOT NULL DEFAULT 'active',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_forex_strategies_owner ON forex_strategies(owner_key, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS forex_ai_profiles (
+      id TEXT PRIMARY KEY,
+      owner_key TEXT NOT NULL,
+      name TEXT NOT NULL,
+      specialty TEXT NOT NULL DEFAULT 'hybrid',
+      description TEXT,
+      provider TEXT,
+      model TEXT,
+      objective TEXT,
+      pairs_json TEXT NOT NULL DEFAULT '[]',
+      timeframes_json TEXT NOT NULL DEFAULT '[]',
+      indicators_json TEXT NOT NULL DEFAULT '[]',
+      rules_text TEXT,
+      params_json TEXT NOT NULL DEFAULT '{}',
+      status TEXT NOT NULL DEFAULT 'active',
+      stats_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_forex_ai_profiles_owner ON forex_ai_profiles(owner_key, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS forex_robots (
+      id TEXT PRIMARY KEY,
+      owner_key TEXT NOT NULL,
+      name TEXT NOT NULL,
+      strategy_id TEXT,
+      ai_id TEXT,
+      pairs_json TEXT NOT NULL DEFAULT '[]',
+      timeframe TEXT NOT NULL DEFAULT '1m',
+      volume REAL NOT NULL DEFAULT 1,
+      sl_value REAL NOT NULL DEFAULT 0,
+      tp_value REAL NOT NULL DEFAULT 0,
+      max_ops INTEGER NOT NULL DEFAULT 10,
+      max_loss REAL NOT NULL DEFAULT 25,
+      max_exposure REAL NOT NULL DEFAULT 10,
+      execution_mode TEXT NOT NULL DEFAULT 'SIMULADOR',
+      status TEXT NOT NULL DEFAULT 'PARADO',
+      stats_json TEXT NOT NULL DEFAULT '{}',
+      created_at TEXT NOT NULL,
+      updated_at TEXT NOT NULL
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_forex_robots_owner ON forex_robots(owner_key, updated_at DESC);
+
+    CREATE TABLE IF NOT EXISTS forex_signals_log (
+      id TEXT PRIMARY KEY,
+      owner_key TEXT NOT NULL,
+      symbol TEXT NOT NULL,
+      timeframe TEXT NOT NULL DEFAULT '1m',
+      source_type TEXT NOT NULL DEFAULT 'TECNICO',
+      source_id TEXT,
+      source_name TEXT,
+      direction TEXT NOT NULL,
+      confidence REAL NOT NULL DEFAULT 0,
+      reason TEXT,
+      half_window TEXT,
+      half_status TEXT NOT NULL DEFAULT 'ATIVA',
+      price_at_signal REAL,
+      price_at_resolve REAL,
+      target_close_epoch INTEGER,
+      outcome TEXT NOT NULL DEFAULT 'PENDENTE',
+      created_at TEXT NOT NULL,
+      resolved_at TEXT
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_forex_signals_owner ON forex_signals_log(owner_key, created_at DESC);
   `);
 
   // Safe migration for numeric custom AI strategy limit per user

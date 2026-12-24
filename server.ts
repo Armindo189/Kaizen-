@@ -1,5 +1,4 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
-import { createServer as createViteServer } from 'vite';
 import { GoogleGenAI, ThinkingLevel } from '@google/genai';
 import dotenv from 'dotenv';
 import fs from 'fs';
@@ -9,8 +8,10 @@ import crypto from 'crypto';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+const IS_VERCEL = Boolean(process.env.VERCEL);
 import {
   db,
+  DB_RUNTIME_INFO,
   initDatabase,
   liftExpiredBans,
   cleanupInactiveDerivCredentials,
@@ -31,6 +32,7 @@ import {
 } from './server/notifications.ts';
 import { APP_VERSION_INFO } from './src/version.ts';
 import { createMultiAiRouter } from './server/multi-ai/routes.ts';
+import { createForexRouter } from './server/forex/routes.ts';
 import { routeTextRequest } from './server/multi-ai/router.ts';
 import type { ServiceId } from './server/multi-ai/types.ts';
 
@@ -39,16 +41,18 @@ initDatabase();
 liftExpiredBans();
 cleanupInactiveDerivCredentials(7);
 
-// Processo automático periódico: desbloqueia bans expirados e limpa credenciais API após 7 dias sem login
-const maintenanceTimer = setInterval(() => {
-  try {
-    liftExpiredBans();
-    cleanupInactiveDerivCredentials(7);
-  } catch (e) {
-    console.error('[Maintenance Job Error]:', e);
-  }
-}, 15 * 60 * 1000);
-if (typeof maintenanceTimer.unref === 'function') maintenanceTimer.unref();
+// Processo automático periódico: desbloqueia bans expirados e limpa credenciais API após 7 dias sem login (apenas servidor persistente)
+if (!IS_VERCEL) {
+  const maintenanceTimer = setInterval(() => {
+    try {
+      liftExpiredBans();
+      cleanupInactiveDerivCredentials(7);
+    } catch (e) {
+      console.error('[Maintenance Job Error]:', e);
+    }
+  }, 15 * 60 * 1000);
+  if (typeof maintenanceTimer.unref === 'function') maintenanceTimer.unref();
+}
 
 const app = express();
 app.disable('x-powered-by');
@@ -233,10 +237,21 @@ app.get('/api/health', (_req: Request, res: Response) => {
       googleConfigured = fs.existsSync(path.resolve(process.cwd(), 'firebase-applet-config.json'));
     } catch (_) {}
   }
+  let databaseOk = false;
+  let tableCount = 0;
+  try {
+    const row = db.prepare("SELECT COUNT(*) as cnt FROM sqlite_master WHERE type='table' AND name NOT LIKE 'sqlite_%'").get() as { cnt?: number } | undefined;
+    tableCount = Number(row?.cnt || 0);
+    databaseOk = tableCount > 0;
+  } catch (_) {}
   return res.json({
     ok: true,
     ...APP_VERSION_INFO,
     environment: process.env.NODE_ENV === 'production' ? 'production' : 'development',
+    runtime: IS_VERCEL ? 'vercel-serverless' : 'node-server',
+    databaseOk,
+    databaseTables: tableCount,
+    databaseEphemeral: DB_RUNTIME_INFO.ephemeral,
     aiConfigured: isAiConfigured(),
     emailConfigured: isEmailProviderConfigured(),
     smsConfigured: isSmsProviderConfigured(),
@@ -247,6 +262,7 @@ app.get('/api/health', (_req: Request, res: Response) => {
 
 app.use('/api', createApiRouter());
 app.use('/api/multi-ai', createMultiAiRouter());
+app.use('/api/forex', createForexRouter());
 
 // Prompt de Conhecimento Técnico Completo do Deriv Pro Bot
 const DERIV_BOT_SYSTEM_PROMPT = `Você é o Kaizén (Kaizén AI), a inteligência artificial estrategista sênior oficial interna do Deriv Pro Bot.
@@ -2330,6 +2346,7 @@ async function startServer() {
     if (process.env.NODE_ENV === 'production' && !hasProdDist) {
       console.warn('[Deriv Pro Bot] Aviso: dist/index.html ausente em produção; a usar fallback Vite SPA.');
     }
+    const { createServer: createViteServer } = await import('vite');
     const vite = await createViteServer({
       server: { middlewareMode: true, hmr: false },
       appType: 'spa'
@@ -2342,6 +2359,10 @@ async function startServer() {
   });
 }
 
-startServer().catch(err => {
-  console.error('[Server Start Error]:', err);
-});
+if (!IS_VERCEL) {
+  startServer().catch(err => {
+    console.error('[Server Start Error]:', err);
+  });
+}
+
+export default app;

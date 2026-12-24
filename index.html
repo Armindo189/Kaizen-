@@ -1108,6 +1108,7 @@ select,input,textarea{background:#091114;color:var(--text);border:1px solid #203
       <button data-screen="strategies" data-families="digits">🧠 Estratégias</button>
       <button data-screen="accumulators" data-families="accumulators">💎 Acumuladores <small style="font-size:9px;color:#ffd166;font-weight:800">BETA</small></button>
       <button data-screen="turbos" data-families="turbos">⚡ Turbos <small style="font-size:9px;color:#ffd166;font-weight:800">BETA</small></button>
+      <button data-screen="forex" data-families="digits,accumulators,turbos">💱 FOREX AI TRADE <small style="font-size:9px;color:#22d3ee;font-weight:800">NOVO</small></button>
       <button data-screen="settings" data-families="digits,accumulators,turbos">⚙ Configurações</button>
       <button data-screen="api" data-families="digits,accumulators,turbos">🔐 API / Conta</button>
     </nav>
@@ -2354,6 +2355,7 @@ const strategy = {
 
 <section class="screen" id="screen-accumulators"></section>
 <section class="screen" id="screen-turbos"></section>
+<section class="screen" id="screen-forex"></section>
 
 <!-- ========================================== -->
 <!-- NOVA TELA: HÍBRIDA DASH (TERMINAL 6 MERCADOS) -->
@@ -3880,6 +3882,7 @@ function go(name){
   if (name === 'multi-real' && window.MultiRealEngine) { window.MultiRealEngine.onScreenActivated(); }
   if (name === 'scanner' && window.DerivScanner && typeof window.DerivScanner.onScreenActivated === 'function') { window.DerivScanner.onScreenActivated(); }
   if (name === 'kaizen' && window.KaizenEngine && typeof window.KaizenEngine.onScreenActivated === 'function') { window.KaizenEngine.onScreenActivated(); }
+  if (name === 'forex' && window.ForexAiTrade && typeof window.ForexAiTrade.onScreenActivated === 'function') { window.ForexAiTrade.onScreenActivated(); }
 }
 document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>{go(b.dataset.screen);if(b.dataset.screen==='strategies')showStrategyPane('saved')});
 function openModal(id){$(id).classList.add('show');if(id==='analysisModal')renderAnalysis();if(id==='historyModal')renderHistory();if(id==='trashModal')renderTrash()}
@@ -12655,7 +12658,11 @@ HybridStrategyEngine.init();
 <script src="/accumulators-engine.js?v=1.0.0-lite"></script>
 <script src="/turbos-engine.js?v=1.0.0-lite"></script>
 <script src="/rise-fall-engine.js?v=1.0.0-lite"></script>
-<script src="/mobile-radial-menu.js?v=1.0.0-lite"></script>
+<script src="/forex-indicators.js?v=2.0.0"></script>
+<script src="/forex-data-engine.js?v=2.1.0"></script>
+<script src="/forex-chart.js?v=2.0.0"></script>
+<script src="/forex-ai-trade.js?v=2.1.0"></script>
+<script src="/mobile-radial-menu.js?v=1.1.0-lite"></script>
 <script src="/app-update-manager.js?v=1.0.0-lite"></script>
 <script>
 if (window.TradeSoundEngine) {
@@ -12686,6 +12693,9 @@ if (window.TurbosEngine) {
 }
 if (window.RiseFallEngine) {
   window.RiseFallEngine.init();
+}
+if (window.ForexAiTrade) {
+  window.ForexAiTrade.init();
 }
 if (typeof window.syncMarketFamilyUI === 'function') {
   window.syncMarketFamilyUI(state.activeMarketFamily || 'digits');

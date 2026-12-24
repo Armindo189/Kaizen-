@@ -4,8 +4,8 @@
   "version": "1.0.0",
   "channel": "LITE",
   "releaseTag": "v1.0.0 LITE",
-  "dataSchemaVersion": 1,
+  "dataSchemaVersion": 2,
   "minCompatibleSchemaVersion": 0,
-  "buildId": "2026.11.29-lite.1",
-  "notes": "Versão LITE Web funcional preparada para operação pública e futuras atualizações incrementais."
+  "buildId": "2026.12.11-lite.2",
+  "notes": "Versão LITE Web pronta para publicação em Vercel/Cloud Run com Forex AI Trade, Multi-AI, Firebase Firestore e SQLite/SQL."
 }
